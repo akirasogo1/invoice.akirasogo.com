@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Doto:wght@400;500;700&family=Outfit:wght@300;400;500;700&family=Shippori+Mincho:wght@400;600;700&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-doto: 'Doto', sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+  --font-mincho: 'Shippori Mincho', serif;
+  --font-space: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-inter: 'Inter', sans-serif;
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply bg-white text-neutral-900 dark:bg-black dark:text-neutral-50 font-outfit antialiased selection:bg-neutral-900 selection:text-white dark:selection:bg-neutral-50 dark:selection:text-black transition-colors duration-300;
+  }
+}
