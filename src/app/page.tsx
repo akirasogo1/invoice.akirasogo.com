@@ -1,35 +1,43 @@
 "use client";
 
-import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import type { CSSProperties } from "react";
+import React, { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 
-const themeVars = {
-    '--bg': '#0a0b0c',
-    '--bg-alt': '#0a0b0c',
-    '--ink': '#f8fafc',
-    '--muted': '#a3a3a3',
-    '--muted-strong': '#8b949e',
-    '--stroke': '#1f1f1f',
-    '--panel': 'rgba(17,17,17,0.6)',
-    '--panel-strong': 'rgba(20,20,20,0.85)',
+type Build = {
+    title: string;
+    href: string;
+    detail: string;
 };
 
-const builds = [
+const themeVars = {
+    "--bg": "#0a0b0c",
+    "--bg-alt": "#0a0b0c",
+    "--ink": "#f8fafc",
+    "--muted": "#a3a3a3",
+    "--muted-strong": "#8b949e",
+    "--stroke": "#1f1f1f",
+    "--panel": "rgba(17,17,17,0.6)",
+    "--panel-strong": "rgba(20,20,20,0.85)",
+} as CSSProperties;
+
+const builds: Build[] = [
     {
-        title: 'Sheet Scheduler',
-        href: 'https://sheetscheduler.com',
-        detail: 'Scheduling across social platforms from Google Sheets.',
+        title: "Sheet Scheduler",
+        href: "https://sheetscheduler.com",
+        detail: "Scheduling across social platforms from Google Sheets.",
     },
     {
-        title: 'Open Voice Agent',
-        href: 'https://openvoiceagent.com',
-        detail: 'Custom AI voice agents for webapps and phone.',
+        title: "Open Voice Agent",
+        href: "https://openvoiceagent.com",
+        detail: "Custom AI voice agents for webapps and phone.",
     },
 ];
 
-const formatUrl = (href) => {
+const formatUrl = (href: string) => {
     try {
-        return new URL(href).host.replace(/^www\./, '');
+        return new URL(href).host.replace(/^www\./, "");
     } catch {
         return href;
     }
@@ -54,12 +62,17 @@ export default function VectorPage() {
                     <button
                         type="button"
                         className="relative aspect-square w-full max-w-[520px] overflow-hidden rounded-full border border-[var(--stroke)] bg-[var(--panel)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
-                        onClick={(event) => event.stopPropagation()}
+                        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
+                            event.stopPropagation()
+                        }
                     >
-                        <img
+                        <Image
                             src="/profile.jpg"
                             alt="Akira Sogo"
-                            className="h-full w-full object-cover object-top"
+                            fill
+                            sizes="(max-width: 640px) 90vw, 520px"
+                            className="object-cover object-top"
+                            priority
                         />
                     </button>
                 </div>
@@ -73,11 +86,13 @@ export default function VectorPage() {
                             className="h-12 w-12 overflow-hidden rounded-full border border-[var(--stroke)] bg-[var(--panel)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
                             aria-label="Open profile image"
                         >
-                            <img
+                            <Image
                                 src="/profile.jpg"
                                 alt="Akira Sogo"
+                                width={48}
+                                height={48}
                                 className="h-full w-full object-cover object-top"
-                                loading="eager"
+                                priority
                             />
                         </button>
                         <div className="flex flex-col text-[11px] font-mono uppercase tracking-[0.32em] text-[var(--muted)]">
@@ -110,8 +125,11 @@ export default function VectorPage() {
 
                 <section className="flex flex-col gap-6">
                     <h1 className="font-space text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] tracking-[-0.03em] text-[var(--ink)]">
-                        Solve &amp; automate a solution to a business bottleneck{' '}
-                        <span className="font-space font-bold italic text-white">as-soon-as-possible</span>.
+                        Solve &amp; automate a solution to a business bottleneck{" "}
+                        <span className="font-space font-bold italic text-white">
+                            as-soon-as-possible
+                        </span>
+                        .
                     </h1>
                     <div className="flex flex-wrap items-center gap-3">
                         <a
@@ -144,7 +162,9 @@ export default function VectorPage() {
                                             {formatUrl(build.href)}
                                         </span>
                                     </div>
-                                    <p className="mt-2 text-sm text-[var(--muted)]">{build.detail}</p>
+                                    <p className="mt-2 text-sm text-[var(--muted)]">
+                                        {build.detail}
+                                    </p>
                                 </div>
                                 <ArrowUpRight size={18} className="text-[var(--muted)]" />
                             </a>
@@ -160,7 +180,6 @@ export default function VectorPage() {
                         Request a custom-build
                     </a>
                 </section>
-
             </main>
         </div>
     );
