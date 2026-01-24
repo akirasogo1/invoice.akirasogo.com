@@ -74,7 +74,9 @@ export async function POST(req: NextRequest) {
 
         const page = await browser.newPage();
         const cookieHeader = req.headers.get("cookie");
-        const protectionBypass = process.env.VERCEL_PROTECTION_BYPASS;
+        const protectionBypass =
+            process.env.VERCEL_PROTECTION_BYPASS ??
+            process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
         const extraHeaders: Record<string, string> = {};
         if (cookieHeader) {
             extraHeaders.cookie = cookieHeader;
@@ -84,6 +86,18 @@ export async function POST(req: NextRequest) {
         }
         if (Object.keys(extraHeaders).length > 0) {
             await page.setExtraHTTPHeaders(extraHeaders);
+        }
+        if (protectionBypass) {
+            const hostname = new URL(baseUrl).hostname;
+            await page.setCookie({
+                name: "__vercel_protection_bypass",
+                value: protectionBypass,
+                domain: hostname,
+                path: "/",
+                httpOnly: true,
+                secure: true,
+                sameSite: "Lax",
+            });
         }
         await page.goto(url.toString(), { waitUntil: "networkidle0" });
         await page.waitForFunction(

@@ -579,6 +579,7 @@ export default function InvoiceToReplica() {
                 headers: {
                     "Content-Type": "application/json",
                 },
+                credentials: "same-origin",
                 body: JSON.stringify({
                     data: payload,
                     filename: safeName,
