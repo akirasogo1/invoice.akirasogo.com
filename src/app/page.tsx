@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 type Row = {
     description: string;
@@ -100,6 +106,11 @@ export default function InvoiceToReplica() {
     const [poEnabled, setPoEnabled] = useState(false);
     const [invoiceDate, setInvoiceDate] = useState("");
     const [dueDate, setDueDate] = useState("");
+    const [capacityReached, setCapacityReached] = useState(false);
+
+    const invoiceSheetRef = useRef<HTMLDivElement | null>(null);
+    const totalRowRef = useRef<HTMLTableRowElement | null>(null);
+    const invoiceBottomRef = useRef<HTMLDivElement | null>(null);
 
     const totals = useMemo(() => {
         const lineTotals = rows.map((row) => {
@@ -128,6 +139,34 @@ export default function InvoiceToReplica() {
         setDueDate(defaultDueDate);
     }, [today, defaultDueDate]);
 
+    useLayoutEffect(() => {
+        const sheet = invoiceSheetRef.current;
+        const totalRow = totalRowRef.current;
+        const bottom = invoiceBottomRef.current;
+
+        if (!sheet || !totalRow || !bottom) return;
+
+        const calculate = () => {
+            const sheetRect = sheet.getBoundingClientRect();
+            const totalRect = totalRow.getBoundingClientRect();
+            const bottomRect = bottom.getBoundingClientRect();
+            const sampleInput = sheet.querySelector<HTMLInputElement>(".invoice-input");
+            const lineHeight = sampleInput
+                ? Number.parseFloat(getComputedStyle(sampleInput).lineHeight)
+                : 16;
+            const totalBottom = totalRect.bottom - sheetRect.top;
+            const bottomTop = bottomRect.top - sheetRect.top;
+            const threshold = bottomTop - lineHeight * 2;
+            setCapacityReached(totalBottom >= threshold);
+        };
+
+        calculate();
+        const observer = new ResizeObserver(calculate);
+        observer.observe(sheet);
+        observer.observe(bottom);
+        return () => observer.disconnect();
+    }, [rows, taxEnabled, discountEnabled, poEnabled]);
+
     const updateRow = (index: number, updates: Partial<Row>) => {
         setRows((prev) =>
             prev.map((row, rowIndex) =>
@@ -137,6 +176,7 @@ export default function InvoiceToReplica() {
     };
 
     const addRow = () => {
+        if (capacityReached) return;
         setRows((prev) => [...prev, { description: "", quantity: "", price: "" }]);
     };
 
@@ -324,8 +364,9 @@ export default function InvoiceToReplica() {
                         <div className="flex items-center gap-3 text-[var(--ova-text)]">
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em]"
+                                className={`rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] ${capacityReached ? "opacity-40" : ""}`}
                                 onClick={addRow}
+                                disabled={capacityReached}
                             >
                                 + Add row
                             </button>
@@ -339,7 +380,7 @@ export default function InvoiceToReplica() {
                         </div>
                     </div>
                     <section className="w-full">
-                        <div className="invoice-sheet">
+                        <div ref={invoiceSheetRef} className="invoice-sheet">
                             <div className="invoice-content">
                             <div className="invoice-top-block">
                                 <div className="space-y-4">
@@ -411,8 +452,8 @@ export default function InvoiceToReplica() {
                                 </div>
                             </div>
 
-                                <div className="invoice-table-wrap overflow-hidden rounded-sm border border-[#aaa]">
-                                    <table className="invoice-table">
+                            <div className="invoice-table-wrap overflow-hidden">
+                                <table className="invoice-table">
                                     <colgroup>
                                         <col className="w-[6%]" />
                                         <col className="w-[52%]" />
@@ -431,25 +472,38 @@ export default function InvoiceToReplica() {
                                     </thead>
                                     <tbody>
                                         {rows.map((row, index) => (
-                                            <tr key={index}>
-                                                <td className="invoice-readonly">{index + 1}</td>
-                                                <td>
-                                                    <textarea
-                                                        className="invoice-description"
-                                                        value={row.description}
-                                                        rows={1}
-                                                        onChange={(event) =>
-                                                            updateRow(index, {
-                                                                description: event.target.value,
-                                                            })
-                                                        }
-                                                        onInput={(event) => {
-                                                            const target = event.currentTarget;
-                                                            target.style.height = "auto";
-                                                            target.style.height = `${target.scrollHeight}px`;
-                                                        }}
-                                                    />
-                                                </td>
+                                                <tr key={index}>
+                                                    <td className="invoice-readonly">{index + 1}</td>
+                                                    <td>
+                                                        <textarea
+                                                            className="invoice-description"
+                                                            value={row.description}
+                                                            rows={1}
+                                                            onChange={(event) => {
+                                                                if (
+                                                                    capacityReached &&
+                                                                    event.currentTarget.scrollHeight >
+                                                                        event.currentTarget.clientHeight + 1
+                                                                ) {
+                                                                    return;
+                                                                }
+                                                                updateRow(index, {
+                                                                    description: event.target.value,
+                                                                });
+                                                            }}
+                                                            onInput={(event) => {
+                                                                const target = event.currentTarget;
+                                                                const currentHeight = target.clientHeight;
+                                                                target.style.height = "auto";
+                                                                const nextHeight = target.scrollHeight;
+                                                                target.style.height = `${
+                                                                    capacityReached && nextHeight > currentHeight
+                                                                        ? currentHeight
+                                                                        : nextHeight
+                                                                }px`;
+                                                            }}
+                                                        />
+                                                    </td>
                                                 <td>
                                                     <input
                                                         className="invoice-input"
@@ -518,7 +572,7 @@ export default function InvoiceToReplica() {
                                                 </th>
                                             </tr>
                                         ) : null}
-                                        <tr className="invoice-total-row">
+                                        <tr className="invoice-total-row" ref={totalRowRef}>
                                             <th colSpan={4}>
                                                 <input
                                                     className="invoice-input font-semibold"
@@ -533,7 +587,7 @@ export default function InvoiceToReplica() {
                                     </table>
                                 </div>
 
-                                <div className="invoice-bottom grid gap-4 md:grid-cols-2">
+                            <div ref={invoiceBottomRef} className="invoice-bottom grid gap-4 md:grid-cols-2">
                                     <div>
                                         <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
                                             Payment details

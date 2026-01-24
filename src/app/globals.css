@@ -123,34 +123,27 @@
 
   .invoice-table th,
   .invoice-table td {
-    border-right: 1px solid #aaa;
     padding: 4px 6px;
     vertical-align: top;
   }
 
-  .invoice-table th:last-child,
-  .invoice-table td:last-child {
-    border-right: none;
-  }
-
   .invoice-table thead th {
-    background: rgba(0, 0, 0, 0.1);
     text-align: left;
+    background: rgba(0, 0, 0, 0.12);
   }
 
   .invoice-table tbody tr:nth-child(even) td {
-    background: rgba(0, 0, 0, 0.04);
+    background: rgba(0, 0, 0, 0.06);
   }
 
   .invoice-table tfoot th,
   .invoice-table tfoot td {
-    border-top: 1px solid #aaa;
     background: rgba(0, 0, 0, 0.06);
   }
 
   .invoice-total-row th,
   .invoice-total-row td {
-    background: rgba(0, 0, 0, 0.15);
+    background: transparent;
   }
 
   .invoice-readonly {
