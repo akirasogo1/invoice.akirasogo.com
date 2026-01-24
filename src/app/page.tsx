@@ -16,12 +16,9 @@ type Row = {
 };
 
 const initialRows: Row[] = Array.from({ length: 1 }, (_, index) => ({
-    description:
-        index === 0
-            ? "Supporting of in-house project (hours worked)"
-            : "",
-    quantity: index === 0 ? "40" : "",
-    price: index === 0 ? "125" : "",
+    description: "",
+    quantity: "",
+    price: "",
 }));
 
 const defaultNotesTop = `Dear Ms. Jane Doe,\n\nPlease find below a cost-breakdown for the recent work completed. Please make payment at your earliest convenience, and do not hesitate to contact me with any questions.\n\nMany thanks,\nYour Name`;
@@ -353,7 +350,7 @@ export default function InvoiceToReplica() {
     const [taxLabel, setTaxLabel] = useState("Sales Tax (20%)");
     const [discountEnabled, setDiscountEnabled] = useState(false);
     const [discountLabel, setDiscountLabel] = useState("Discount (10%)");
-    const [dateFormat, setDateFormat] = useState("MM/DD/YYYY");
+    const [dateFormat, setDateFormat] = useState("YYYY-MM-DD");
     const [poEnabled, setPoEnabled] = useState(false);
     const [shadingEnabled, setShadingEnabled] = useState(true);
     const [shadingColor, setShadingColor] = useState("grey");
@@ -543,135 +540,192 @@ export default function InvoiceToReplica() {
                 </header>
 
                 <main className="mx-auto max-w-[820px] px-5 pb-20 pt-10">
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-[var(--ova-border)] bg-black/70 px-4 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
-                        <div className="flex flex-wrap items-center gap-4">
-                            <div className="flex items-center gap-2">
-                                <span>Currency</span>
-                                <select
-                                    className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
-                                    value={currency}
-                                    onChange={(event) => setCurrency(event.target.value)}
-                                >
-                                    <option value="USD">USD ($)</option>
-                                    <option value="EUR">EUR (€)</option>
-                                    <option value="GBP">GBP (£)</option>
-                                    <option value="JPY">JPY (¥)</option>
-                                    <option value="AUD">AUD ($)</option>
-                                    <option value="CAD">CAD ($)</option>
-                                    <option value="CHF">CHF (CHF)</option>
-                                    <option value="CNY">CNY (¥)</option>
-                                    <option value="HKD">HKD ($)</option>
-                                    <option value="SGD">SGD ($)</option>
-                                    <option value="NZD">NZD ($)</option>
-                                    <option value="SEK">SEK (kr)</option>
-                                    <option value="NOK">NOK (kr)</option>
-                                    <option value="DKK">DKK (kr)</option>
-                                    <option value="INR">INR (₹)</option>
-                                    <option value="KRW">KRW (₩)</option>
-                                    <option value="BRL">BRL (R$)</option>
-                                    <option value="MXN">MXN ($)</option>
-                                    <option value="ZAR">ZAR (R)</option>
-                                    <option value="AED">AED (د.إ)</option>
-                                    <option value="SAR">SAR (﷼)</option>
-                                    <option value="TRY">TRY (₺)</option>
-                                    <option value="PLN">PLN (zł)</option>
-                                    <option value="CZK">CZK (Kč)</option>
-                                    <option value="HUF">HUF (Ft)</option>
-                                    <option value="RON">RON (lei)</option>
-                                    <option value="THB">THB (฿)</option>
-                                    <option value="IDR">IDR (Rp)</option>
-                                    <option value="MYR">MYR (RM)</option>
-                                    <option value="PHP">PHP (₱)</option>
-                                    <option value="TWD">TWD (NT$)</option>
-                                </select>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span>Date</span>
-                                <select
-                                    className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
-                                    value={dateFormat}
-                                    onChange={(event) => setDateFormat(event.target.value)}
-                                >
-                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                                </select>
-                            </div>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
-                                aria-pressed={taxEnabled}
-                                onClick={() => setTaxEnabled((prev) => !prev)}
-                            >
-                                Tax {taxEnabled ? "On" : "Off"}
-                            </button>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
-                                aria-pressed={discountEnabled}
-                                onClick={() => setDiscountEnabled((prev) => !prev)}
-                            >
-                                Discount {discountEnabled ? "On" : "Off"}
-                            </button>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
-                                aria-pressed={poEnabled}
-                                onClick={() => setPoEnabled((prev) => !prev)}
-                            >
-                                PO {poEnabled ? "On" : "Off"}
-                            </button>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
-                                aria-pressed={shadingEnabled}
-                                onClick={() => setShadingEnabled((prev) => !prev)}
-                            >
-                                Shading {shadingEnabled ? "On" : "Off"}
-                            </button>
-                            {shadingEnabled ? (
+                    <div className="mb-6 rounded-[3px] border border-[var(--ova-border)] bg-gradient-to-b from-black/80 to-black/70 backdrop-blur-sm shadow-lg">
+                        {/* Format Section */}
+                        <div className="border-b border-[var(--ova-border)]/50 px-5 py-3">
+                            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">
+                                Format
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-4">
                                 <div className="flex items-center gap-2">
-                                    <span>Color</span>
+                                    <label className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                        Currency
+                                    </label>
                                     <select
-                                        className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
-                                        value={shadingColor}
-                                        onChange={(event) => setShadingColor(event.target.value)}
+                                        className="rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all hover:border-[var(--ova-text-subtle)] focus:outline-none focus:ring-1 focus:ring-[var(--ova-text-subtle)]"
+                                        value={currency}
+                                        onChange={(event) => setCurrency(event.target.value)}
                                     >
-                                        <option value="grey">Grey</option>
-                                        <option value="blue">Blue</option>
-                                        <option value="lightblue">Light Blue</option>
-                                        <option value="green">Green</option>
-                                        <option value="lightgreen">Light Green</option>
-                                        <option value="yellow">Yellow</option>
-                                        <option value="orange">Orange</option>
-                                        <option value="red">Red</option>
-                                        <option value="pink">Pink</option>
-                                        <option value="purple">Purple</option>
-                                        <option value="indigo">Indigo</option>
-                                        <option value="teal">Teal</option>
-                                        <option value="cyan">Cyan</option>
-                                        <option value="brown">Brown</option>
-                                        <option value="slate">Slate</option>
+                                        <option value="USD">USD ($)</option>
+                                        <option value="EUR">EUR (€)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                        <option value="JPY">JPY (¥)</option>
+                                        <option value="AUD">AUD ($)</option>
+                                        <option value="CAD">CAD ($)</option>
+                                        <option value="CHF">CHF (CHF)</option>
+                                        <option value="CNY">CNY (¥)</option>
+                                        <option value="HKD">HKD ($)</option>
+                                        <option value="SGD">SGD ($)</option>
+                                        <option value="NZD">NZD ($)</option>
+                                        <option value="SEK">SEK (kr)</option>
+                                        <option value="NOK">NOK (kr)</option>
+                                        <option value="DKK">DKK (kr)</option>
+                                        <option value="INR">INR (₹)</option>
+                                        <option value="KRW">KRW (₩)</option>
+                                        <option value="BRL">BRL (R$)</option>
+                                        <option value="MXN">MXN ($)</option>
+                                        <option value="ZAR">ZAR (R)</option>
+                                        <option value="AED">AED (د.إ)</option>
+                                        <option value="SAR">SAR (﷼)</option>
+                                        <option value="TRY">TRY (₺)</option>
+                                        <option value="PLN">PLN (zł)</option>
+                                        <option value="CZK">CZK (Kč)</option>
+                                        <option value="HUF">HUF (Ft)</option>
+                                        <option value="RON">RON (lei)</option>
+                                        <option value="THB">THB (฿)</option>
+                                        <option value="IDR">IDR (Rp)</option>
+                                        <option value="MYR">MYR (RM)</option>
+                                        <option value="PHP">PHP (₱)</option>
+                                        <option value="TWD">TWD (NT$)</option>
                                     </select>
                                 </div>
-                            ) : null}
+                                <div className="flex items-center gap-2">
+                                    <label className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                        Date Format
+                                    </label>
+                                    <select
+                                        className="rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all hover:border-[var(--ova-text-subtle)] focus:outline-none focus:ring-1 focus:ring-[var(--ova-text-subtle)]"
+                                        value={dateFormat}
+                                        onChange={(event) => setDateFormat(event.target.value)}
+                                    >
+                                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                        <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-3 text-[var(--ova-text)]">
-                            <button
-                                type="button"
-                                className={`rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${capacityReached ? "opacity-40" : "hover:scale-105 hover:bg-[#252525] hover:shadow-md"}`}
-                                onClick={addRow}
-                                disabled={capacityReached}
-                            >
-                                + Add row
-                            </button>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
-                                onClick={removeRow}
-                            >
-                                – Delete row
-                            </button>
+
+                        {/* Options Section */}
+                        <div className="border-b border-[var(--ova-border)]/50 px-5 py-3">
+                            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">
+                                Options
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        taxEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={taxEnabled}
+                                    onClick={() => setTaxEnabled((prev) => !prev)}
+                                >
+                                    Tax
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        discountEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={discountEnabled}
+                                    onClick={() => setDiscountEnabled((prev) => !prev)}
+                                >
+                                    Discount
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        poEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={poEnabled}
+                                    onClick={() => setPoEnabled((prev) => !prev)}
+                                >
+                                    Purchase Order
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Table Styling Section */}
+                        <div className="border-b border-[var(--ova-border)]/50 px-5 py-3">
+                            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">
+                                Table Styling
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        shadingEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={shadingEnabled}
+                                    onClick={() => setShadingEnabled((prev) => !prev)}
+                                >
+                                    Row Shading
+                                </button>
+                                {shadingEnabled && (
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                            Color
+                                        </span>
+                                        <select
+                                            className="rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all hover:border-[var(--ova-text-subtle)] focus:outline-none focus:ring-1 focus:ring-[var(--ova-text-subtle)]"
+                                            value={shadingColor}
+                                            onChange={(event) => setShadingColor(event.target.value)}
+                                        >
+                                            <option value="grey">Grey</option>
+                                            <option value="blue">Blue</option>
+                                            <option value="lightblue">Light Blue</option>
+                                            <option value="green">Green</option>
+                                            <option value="lightgreen">Light Green</option>
+                                            <option value="yellow">Yellow</option>
+                                            <option value="orange">Orange</option>
+                                            <option value="red">Red</option>
+                                            <option value="pink">Pink</option>
+                                            <option value="purple">Purple</option>
+                                            <option value="indigo">Indigo</option>
+                                            <option value="teal">Teal</option>
+                                            <option value="cyan">Cyan</option>
+                                            <option value="brown">Brown</option>
+                                            <option value="slate">Slate</option>
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Table Rows Section */}
+                        <div className="px-5 py-3">
+                            <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">
+                                Table Rows
+                            </h3>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border border-[var(--ova-border)] px-4 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        capacityReached
+                                            ? 'opacity-40 cursor-not-allowed text-[var(--ova-text-subtle)]'
+                                            : 'bg-[#0a0a0a] text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)] hover:bg-[#141414]'
+                                    }`}
+                                    onClick={addRow}
+                                    disabled={capacityReached}
+                                >
+                                    + Add Row
+                                </button>
+                                <button
+                                    type="button"
+                                    className="rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] px-4 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:border-[var(--ova-text-subtle)] hover:bg-[#141414]"
+                                    onClick={removeRow}
+                                >
+                                    − Delete Row
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <section className="w-full">
@@ -847,6 +901,7 @@ export default function InvoiceToReplica() {
                                                         className="invoice-description"
                                                             value={row.description}
                                                             rows={1}
+                                                            placeholder="Item description"
                                                             onChange={(event) => {
                                                                 const nextValue = event.target.value;
                                                                 const currentValue = row.description;
@@ -881,6 +936,7 @@ export default function InvoiceToReplica() {
                                                     <input
                                                         className="invoice-input"
                                                         value={row.quantity}
+                                                        placeholder="Qty"
                                                         onChange={(event) =>
                                                             updateRow(index, {
                                                                 quantity: event.target.value,
@@ -892,6 +948,7 @@ export default function InvoiceToReplica() {
                                                     <input
                                                         className="invoice-input"
                                                         value={row.price}
+                                                        placeholder="Price"
                                                         onChange={(event) =>
                                                             updateRow(index, {
                                                                 price: event.target.value,
@@ -983,7 +1040,7 @@ export default function InvoiceToReplica() {
                                     </h3>
                                     <textarea
                                         className="invoice-notes mt-2"
-                                        defaultValue="Payment terms:"
+                                        placeholder="Payment terms:"
                                         rows={4}
                                     />
                                 </div>

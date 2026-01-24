@@ -124,6 +124,11 @@
     color: #000;
   }
 
+  .invoice-input::placeholder {
+    color: #999;
+    opacity: 1;
+  }
+
   .invoice-notes {
     @apply w-full resize-none bg-transparent text-[13px] text-black outline-none;
     padding: 0;
@@ -139,6 +144,11 @@
   .invoice-notes::selection {
     background: rgba(59, 130, 246, 0.3);
     color: #000;
+  }
+
+  .invoice-notes::placeholder {
+    color: #999;
+    opacity: 1;
   }
 
   .invoice-table {
@@ -409,6 +419,11 @@
   .invoice-description::selection {
     background: rgba(59, 130, 246, 0.3);
     color: #000;
+  }
+
+  .invoice-description::placeholder {
+    color: #999;
+    opacity: 1;
   }
 
   .invoice-address-field {
