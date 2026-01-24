@@ -3,6 +3,13 @@
 ## Overview
 This app is a single‑page invoice editor that lets users fill in invoice details, line items, and payment instructions in a structured, styled layout. It is designed to mimic a high‑fidelity invoice template while remaining fully editable in the browser. Users can download a PDF that matches the on‑screen layout.
 
+## Presets
+Presets are stored locally in the browser (localStorage). They are optional, device‑specific, and do not sync across devices.
+
+- Save and load presets from the Presets panel.
+- Export presets to a JSON file and import them later on the same or another device.
+- Clearing browser storage removes presets.
+
 ## Core Features
 - Editable invoice template with inline inputs and textareas.
 - Line‑item table with live totals, tax, and discount support.

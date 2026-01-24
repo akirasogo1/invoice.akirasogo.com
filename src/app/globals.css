@@ -180,6 +180,11 @@
     background: transparent;
   }
 
+  .invoice-table.with-borders th,
+  .invoice-table.with-borders td {
+    border: 1px solid rgba(0, 0, 0, 0.35);
+  }
+
   .invoice-total-row th,
   .invoice-total-row td {
     background: transparent;
