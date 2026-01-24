@@ -387,6 +387,7 @@ export default function InvoiceToReplica() {
     const [billedTo, setBilledTo] = useState("");
     const [from, setFrom] = useState("");
     const [capacityReached, setCapacityReached] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
 
     const suppressAutoDateRef = useRef(false);
 
@@ -539,6 +540,8 @@ export default function InvoiceToReplica() {
         const sheet = invoiceSheetRef.current;
         if (!sheet) return;
 
+        if (isExporting) return;
+        setIsExporting(true);
         setIsModalOpen(false);
         const safeName = filename.trim() ? filename.trim() : "invoice";
 
@@ -574,12 +577,16 @@ export default function InvoiceToReplica() {
         };
 
         try {
-            const response = await fetch("/api/pdf", {
+            const apiBase =
+                process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
+            const apiUrl = new URL("/api/pdf", apiBase).toString();
+            const response = await fetch(apiUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                credentials: "same-origin",
+                credentials: "omit",
+                mode: "cors",
                 body: JSON.stringify({
                     data: payload,
                     filename: safeName,
@@ -603,6 +610,8 @@ export default function InvoiceToReplica() {
         } catch (error) {
             console.error(error);
             alert("PDF export failed. Please try again.");
+        } finally {
+            setIsExporting(false);
         }
     };
 
@@ -647,11 +656,26 @@ export default function InvoiceToReplica() {
                             </button>
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-text)] bg-[var(--ova-text)] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-black transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                                className={`rounded-[3px] border border-[var(--ova-text)] bg-[var(--ova-text)] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-black transition-all duration-200 ${
+                                    isExporting ? "opacity-70 cursor-wait" : "hover:scale-105 hover:shadow-lg"
+                                }`}
                                 onClick={downloadPDF}
+                                disabled={isExporting}
+                                aria-busy={isExporting}
                             >
-                                Download PDF
+                                {isExporting ? "Generating PDF…" : "Download PDF"}
                             </button>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+
+            {isExporting ? (
+                <div className="print-hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/70">
+                    <div className="flex flex-col items-center gap-4 rounded-[3px] border border-[var(--ova-border)] bg-[var(--ova-panel)] px-6 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+                        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[var(--ova-border)] border-t-[var(--ova-text)]" />
+                        <div className="text-xs uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                            Generating PDF
                         </div>
                     </div>
                 </div>

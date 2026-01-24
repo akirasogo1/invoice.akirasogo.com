@@ -1,9 +1,33 @@
 import { NextRequest } from "next/server";
-import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const allowedOrigins = new Set(
+    [
+        process.env.NEXT_PUBLIC_SITE_URL,
+        "https://invoice.akirasogo.com",
+        "http://localhost:3000",
+    ].filter(Boolean)
+);
+
+const getCorsHeaders = (origin: string | null): Record<string, string> => {
+    if (origin && allowedOrigins.has(origin)) {
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+            Vary: "Origin",
+        };
+    }
+    return {};
+};
+
+export async function OPTIONS(req: NextRequest) {
+    const headers = getCorsHeaders(req.headers.get("origin"));
+    return new Response(null, { status: 204, headers });
+}
 
 type InvoicePdfState = {
     rows: Array<{ description: string; quantity: string; price: string }>;
@@ -52,7 +76,7 @@ export async function POST(req: NextRequest) {
             return new Response("Missing invoice data.", { status: 400 });
         }
 
-        const baseUrl = getBaseUrl(req) ?? process.env.NEXT_PUBLIC_SITE_URL;
+        const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? getBaseUrl(req);
         if (!baseUrl) {
             return new Response("Missing site URL.", { status: 400 });
         }
@@ -60,6 +84,13 @@ export async function POST(req: NextRequest) {
         const url = new URL("/", baseUrl);
         url.searchParams.set("print", "1");
 
+        const nodeMajor = Number.parseInt(process.versions.node.split(".")[0] ?? "18", 10);
+        if (!process.env.AWS_EXECUTION_ENV && !process.env.AWS_LAMBDA_JS_RUNTIME) {
+            process.env.AWS_EXECUTION_ENV =
+                nodeMajor >= 20 ? "AWS_Lambda_nodejs20.x" : "AWS_Lambda_nodejs18.x";
+        }
+
+        const chromium = (await import("@sparticuz/chromium")).default;
         const executablePath =
             process.env.CHROME_EXECUTABLE_PATH ?? (await chromium.executablePath());
         if (!executablePath) {
@@ -146,12 +177,14 @@ export async function POST(req: NextRequest) {
         });
 
         const safeName = sanitizeFilename(filename ?? "invoice");
+        const corsHeaders = getCorsHeaders(req.headers.get("origin"));
         const pdfBuffer = Buffer.from(pdf);
         return new Response(pdfBuffer, {
             headers: {
                 "Content-Type": "application/pdf",
                 "Content-Disposition": `attachment; filename="${safeName}.pdf"`,
                 "Cache-Control": "no-store",
+                ...corsHeaders,
             },
         });
     } catch (error) {
