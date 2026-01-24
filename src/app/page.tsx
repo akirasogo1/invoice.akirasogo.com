@@ -15,6 +15,34 @@ type Row = {
     price: string;
 };
 
+type InvoicePdfState = {
+    rows: Row[];
+    currency: string;
+    taxEnabled: boolean;
+    taxLabel: string;
+    discountEnabled: boolean;
+    discountLabel: string;
+    dateFormat: string;
+    poEnabled: boolean;
+    shadingEnabled: boolean;
+    shadingColor: string;
+    invoiceDate: string;
+    billedTo: string;
+    from: string;
+};
+
+type InvoicePdfPayload = {
+    state: InvoicePdfState;
+    fields: Record<string, string>;
+};
+
+declare global {
+    interface Window {
+        __setInvoicePdfData__?: (data: InvoicePdfPayload) => void;
+        __PDF_READY__?: boolean;
+    }
+}
+
 const initialRows: Row[] = Array.from({ length: 1 }, (_, index) => ({
     description: "",
     quantity: "",
@@ -344,6 +372,7 @@ const formatDate = (date: Date, format: string) => {
 
 export default function InvoiceToReplica() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [filename, setFilename] = useState("invoice");
     const [rows, setRows] = useState<Row[]>(initialRows);
     const [currency, setCurrency] = useState("USD");
     const [taxEnabled, setTaxEnabled] = useState(false);
@@ -352,12 +381,14 @@ export default function InvoiceToReplica() {
     const [discountLabel, setDiscountLabel] = useState("Discount (10%)");
     const [dateFormat, setDateFormat] = useState("YYYY-MM-DD");
     const [poEnabled, setPoEnabled] = useState(false);
-    const [shadingEnabled, setShadingEnabled] = useState(true);
+    const [shadingEnabled, setShadingEnabled] = useState(false);
     const [shadingColor, setShadingColor] = useState("grey");
     const [invoiceDate, setInvoiceDate] = useState("");
     const [billedTo, setBilledTo] = useState("");
     const [from, setFrom] = useState("");
     const [capacityReached, setCapacityReached] = useState(false);
+
+    const suppressAutoDateRef = useRef(false);
 
     const invoiceSheetRef = useRef<HTMLDivElement | null>(null);
     const totalRowRef = useRef<HTMLTableRowElement | null>(null);
@@ -393,6 +424,10 @@ export default function InvoiceToReplica() {
     }, [dateFormat]);
 
     useEffect(() => {
+        if (suppressAutoDateRef.current) {
+            suppressAutoDateRef.current = false;
+            return;
+        }
         setInvoiceDate(today);
     }, [today]);
 
@@ -432,6 +467,57 @@ export default function InvoiceToReplica() {
         return () => observer.disconnect();
     }, [rows, taxEnabled, discountEnabled, poEnabled]);
 
+    useEffect(() => {
+        const applyPdfData = (payload: InvoicePdfPayload) => {
+            if (!payload?.state) return;
+
+            window.__PDF_READY__ = false;
+            suppressAutoDateRef.current = true;
+
+            setRows(payload.state.rows);
+            setCurrency(payload.state.currency);
+            setTaxEnabled(payload.state.taxEnabled);
+            setTaxLabel(payload.state.taxLabel);
+            setDiscountEnabled(payload.state.discountEnabled);
+            setDiscountLabel(payload.state.discountLabel);
+            setDateFormat(payload.state.dateFormat);
+            setPoEnabled(payload.state.poEnabled);
+            setShadingEnabled(payload.state.shadingEnabled);
+            setShadingColor(payload.state.shadingColor);
+            setInvoiceDate(payload.state.invoiceDate);
+            setBilledTo(payload.state.billedTo);
+            setFrom(payload.state.from);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    Object.entries(payload.fields ?? {}).forEach(([key, value]) => {
+                        const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+                            `[data-field="${key}"]`
+                        );
+                        if (field) {
+                            field.value = value ?? "";
+                        }
+                    });
+
+                    document
+                        .querySelectorAll<HTMLTextAreaElement>(".invoice-description")
+                        .forEach((area) => {
+                            area.style.height = "auto";
+                            area.style.height = `${area.scrollHeight}px`;
+                        });
+
+                    window.__PDF_READY__ = true;
+                });
+            });
+        };
+
+        window.__setInvoicePdfData__ = applyPdfData;
+        return () => {
+            delete window.__setInvoicePdfData__;
+            delete window.__PDF_READY__;
+        };
+    }, []);
+
     const updateRow = (index: number, updates: Partial<Row>) => {
         setRows((prev) =>
             prev.map((row, rowIndex) =>
@@ -449,13 +535,83 @@ export default function InvoiceToReplica() {
         setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
     };
 
+    const downloadPDF = async () => {
+        const sheet = invoiceSheetRef.current;
+        if (!sheet) return;
+
+        setIsModalOpen(false);
+        const safeName = filename.trim() ? filename.trim() : "invoice";
+
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+
+        const fields: Record<string, string> = {};
+        sheet.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-field]").forEach((field) => {
+            const key = field.dataset.field;
+            if (key) {
+                fields[key] = field.value ?? "";
+            }
+        });
+
+        const payload: InvoicePdfPayload = {
+            state: {
+                rows,
+                currency,
+                taxEnabled,
+                taxLabel,
+                discountEnabled,
+                discountLabel,
+                dateFormat,
+                poEnabled,
+                shadingEnabled,
+                shadingColor,
+                invoiceDate,
+                billedTo,
+                from,
+            },
+            fields,
+        };
+
+        try {
+            const response = await fetch("/api/pdf", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    data: payload,
+                    filename: safeName,
+                }),
+            });
+
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || "Failed to generate PDF.");
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${safeName}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error(error);
+            alert("PDF export failed. Please try again.");
+        }
+    };
+
     return (
         <div className="invoice-root min-h-screen">
             {isModalOpen ? (
-                <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 py-16">
-                    <div className="relative w-full max-w-[560px] overflow-hidden rounded-[3px] border border-[var(--ova-border)] bg-[var(--ova-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+                <div className="print-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+                    <div className="relative w-full max-w-[480px] overflow-hidden rounded-[3px] border border-[var(--ova-border)] bg-[var(--ova-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
                         <div className="border-b border-[var(--ova-border)] bg-black/80 px-6 py-4 text-center text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]">
-                            Want to save your invoices?
+                            Download Invoice
                             <button
                                 type="button"
                                 aria-label="Close"
@@ -465,60 +621,43 @@ export default function InvoiceToReplica() {
                                 ×
                             </button>
                         </div>
-                        <div className="border-b border-[var(--ova-border)] px-6 py-4 text-center">
-                            <Image
-                                src="/icon.svg"
-                                alt="Invoice"
-                                width={40}
-                                height={40}
-                                className="mx-auto"
-                                priority
+                        <div className="px-6 py-6">
+                            <label className="block text-sm text-[var(--ova-text-muted)] mb-2">
+                                File Name
+                            </label>
+                            <input
+                                type="text"
+                                value={filename}
+                                onChange={(e) => setFilename(e.target.value)}
+                                className="w-full rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] px-4 py-2.5 text-[var(--ova-text)] outline-none transition-all focus:border-[var(--ova-text-subtle)] focus:ring-1 focus:ring-[var(--ova-text-subtle)]"
+                                placeholder="invoice"
                             />
-                            <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
-                                Akira Sogo
+                            <p className="mt-1.5 text-xs text-[var(--ova-text-subtle)]">
+                                File will be saved as {filename}.pdf
                             </p>
                         </div>
-                        <div className="flex flex-col gap-6 px-6 py-6 md:flex-row">
-                            <div className="w-full md:w-1/2">
-                                <ul className="space-y-2 text-sm text-[var(--ova-text-muted)]">
-                                    <li>Unbranded Invoices</li>
-                                    <li>Manage Clients</li>
-                                    <li>Estimates (Quotes)</li>
-                                    <li>Time &amp; Expense Tracking</li>
-                                    <li>Recurring Invoices</li>
-                                    <li>Accept Online Payments</li>
-                                </ul>
-                                <a
-                                    href="https://invoicely.com"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="mt-4 inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#151515] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-lg"
-                                >
-                                    Sign up now
-                                </a>
-                                <span className="ml-3 text-sm italic text-[var(--ova-text-subtle)]">
-                                    It's free!
-                                </span>
-                            </div>
-                            <div className="w-full text-center md:w-1/2">
-                                <p className="text-2xl italic leading-tight text-[var(--ova-text-subtle)]">
-                                    Download <br /> invoice here
-                                </p>
-                                <div className="my-3 text-4xl text-[var(--ova-text-subtle)]">↓</div>
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#f1f1f1] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#151515] transition-all duration-200 hover:scale-105 hover:bg-white hover:shadow-xl"
-                                >
-                                    Download PDF Invoice
-                                </button>
-                            </div>
+                        <div className="border-t border-[var(--ova-border)] px-6 py-4 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-transparent px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:bg-[#252525]"
+                                onClick={() => setIsModalOpen(false)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-text)] bg-[var(--ova-text)] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-black transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                                onClick={downloadPDF}
+                            >
+                                Download PDF
+                            </button>
                         </div>
                     </div>
                 </div>
             ) : null}
 
             <div className="relative z-10">
-                <header className="sticky top-0 z-20 border border-[var(--ova-border)] bg-black/80 backdrop-blur">
+                <header className="print-hidden sticky top-0 z-20 border border-[var(--ova-border)] bg-black/80 backdrop-blur">
                     <div className="mx-auto flex max-w-[820px] flex-wrap items-center justify-between gap-4 px-5 py-3">
                         <div className="flex items-center gap-3">
                             <Image src="/icon.svg" alt="Invoice" width={32} height={32} />
@@ -540,7 +679,7 @@ export default function InvoiceToReplica() {
                 </header>
 
                 <main className="mx-auto max-w-[820px] px-5 pb-20 pt-10">
-                    <div className="mb-6 rounded-[3px] border border-[var(--ova-border)] bg-gradient-to-b from-black/80 to-black/70 backdrop-blur-sm shadow-lg">
+                    <div className="print-hidden mb-6 rounded-[3px] border border-[var(--ova-border)] bg-gradient-to-b from-black/80 to-black/70 backdrop-blur-sm shadow-lg">
                         {/* Format Section */}
                         <div className="border-b border-[var(--ova-border)]/50 px-5 py-3">
                             <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">
@@ -733,7 +872,7 @@ export default function InvoiceToReplica() {
                             <div className="invoice-content">
                             <div className="invoice-top-block">
                                 <div className="space-y-4">
-                                    <h1 className="text-2xl font-semibold text-black">Invoice</h1>
+                                    <h1 className="text-2xl font-semibold text-black">INVOICE</h1>
                                     <div className="grid gap-4 text-left sm:grid-cols-3">
                                         <div>
                                             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
@@ -742,6 +881,7 @@ export default function InvoiceToReplica() {
                                             <input
                                                 className="invoice-input mt-1 text-left"
                                                 defaultValue=""
+                                                data-field="invoiceNumber"
                                             />
                                         </div>
                                         <div>
@@ -761,6 +901,7 @@ export default function InvoiceToReplica() {
                                             <input
                                                 className="invoice-input mt-1 text-left"
                                                 defaultValue=""
+                                                data-field="dueDate"
                                             />
                                         </div>
                                     </div>
@@ -865,6 +1006,7 @@ export default function InvoiceToReplica() {
                                                 <input
                                                     className="invoice-input mt-1 text-left"
                                                     defaultValue=""
+                                                    data-field="purchaseOrder"
                                                 />
                                             </div>
                                         ) : (
@@ -968,6 +1110,7 @@ export default function InvoiceToReplica() {
                                                 <input
                                                     className="invoice-input font-semibold"
                                                     defaultValue="Subtotal"
+                                                    data-field="labelSubtotal"
                                                 />
                                             </th>
                                             <th className="invoice-readonly text-right">
@@ -1007,6 +1150,7 @@ export default function InvoiceToReplica() {
                                                 <input
                                                     className="invoice-input font-semibold"
                                                     defaultValue="Total"
+                                                    data-field="labelTotal"
                                                 />
                                             </th>
                                             <th className="invoice-readonly text-right">
@@ -1030,6 +1174,7 @@ export default function InvoiceToReplica() {
                                                 defaultValue=""
                                                 placeholder={field.placeholder}
                                                 aria-label={field.label}
+                                                data-field={`payment:${field.label}`}
                                             />
                                         ))}
                                     </div>
@@ -1042,6 +1187,7 @@ export default function InvoiceToReplica() {
                                         className="invoice-notes mt-2"
                                         placeholder="Payment terms:"
                                         rows={4}
+                                        data-field="notes"
                                     />
                                 </div>
                             </div>
@@ -1052,7 +1198,7 @@ export default function InvoiceToReplica() {
 
                 <button
                     type="button"
-                    className="group fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full px-10 py-4 text-[15px] font-bold uppercase tracking-[0.2em] text-[var(--ova-text)] shadow-[0_16px_48px_rgba(0,0,0,0.6)] transition-all duration-300 hover:scale-110 hover:shadow-[0_20px_60px_rgba(0,0,0,0.8)]"
+                    className="print-hidden group fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full px-10 py-4 text-[15px] font-bold uppercase tracking-[0.2em] text-[var(--ova-text)] shadow-[0_16px_48px_rgba(0,0,0,0.6)] transition-all duration-300 hover:scale-110 hover:shadow-[0_20px_60px_rgba(0,0,0,0.8)]"
                     style={{
                         background: 'linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%)',
                         position: 'fixed',

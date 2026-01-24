@@ -453,3 +453,46 @@
     color: #000;
   }
 }
+
+.hide-placeholders .invoice-input::placeholder,
+.hide-placeholders .invoice-notes::placeholder,
+.hide-placeholders .invoice-description::placeholder,
+.hide-placeholders .invoice-address-field::placeholder,
+.hide-placeholders textarea::placeholder,
+.hide-placeholders input::placeholder {
+  color: transparent !important;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  body {
+    margin: 0;
+    background: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .invoice-root {
+    background: white !important;
+  }
+
+  .invoice-root::before {
+    display: none !important;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .invoice-input::placeholder,
+  .invoice-notes::placeholder,
+  .invoice-description::placeholder,
+  .invoice-address-field::placeholder,
+  textarea::placeholder,
+  input::placeholder {
+    color: transparent !important;
+  }
+}
