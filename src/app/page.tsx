@@ -1098,7 +1098,7 @@ export default function InvoiceToReplica() {
                                                         }
                                                     />
                                                 </td>
-                                                <td className="invoice-readonly text-right">
+                                                <td className="invoice-readonly text-left">
                                                     {formatCurrency(totals.lineTotals[index] ?? 0, currency)}
                                                 </td>
                                             </tr>
@@ -1113,7 +1113,7 @@ export default function InvoiceToReplica() {
                                                     data-field="labelSubtotal"
                                                 />
                                             </th>
-                                            <th className="invoice-readonly text-right">
+                                            <th className="invoice-readonly text-left">
                                                 {formatCurrency(totals.subtotal, currency)}
                                             </th>
                                         </tr>
@@ -1126,7 +1126,7 @@ export default function InvoiceToReplica() {
                                                         onChange={(event) => setTaxLabel(event.target.value)}
                                                     />
                                                 </th>
-                                                <th className="invoice-readonly text-right">
+                                                <th className="invoice-readonly text-left">
                                                     {formatCurrency(totals.tax, currency)}
                                                 </th>
                                             </tr>
@@ -1140,7 +1140,7 @@ export default function InvoiceToReplica() {
                                                         onChange={(event) => setDiscountLabel(event.target.value)}
                                                     />
                                                 </th>
-                                                <th className="invoice-readonly text-right">
+                                                <th className="invoice-readonly text-left">
                                                     {formatCurrency(totals.discount, currency)}
                                                 </th>
                                             </tr>
@@ -1153,7 +1153,7 @@ export default function InvoiceToReplica() {
                                                     data-field="labelTotal"
                                                 />
                                             </th>
-                                            <th className="invoice-readonly text-right">
+                                            <th className="invoice-readonly text-left">
                                                 {formatCurrency(totals.total, currency)}
                                             </th>
                                         </tr>
