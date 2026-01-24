@@ -1,186 +1,526 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import React, { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import React, { useEffect, useMemo, useState } from "react";
 
-type Build = {
-    title: string;
-    href: string;
-    detail: string;
+type Row = {
+    description: string;
+    quantity: string;
+    price: string;
 };
 
-const themeVars = {
-    "--bg": "#0a0b0c",
-    "--bg-alt": "#0a0b0c",
-    "--ink": "#f8fafc",
-    "--muted": "#a3a3a3",
-    "--muted-strong": "#8b949e",
-    "--stroke": "#1f1f1f",
-    "--panel": "rgba(17,17,17,0.6)",
-    "--panel-strong": "rgba(20,20,20,0.85)",
-} as CSSProperties;
+const initialRows: Row[] = Array.from({ length: 1 }, (_, index) => ({
+    description:
+        index === 0
+            ? "Supporting of in-house project (hours worked)"
+            : "",
+    quantity: index === 0 ? "40" : "",
+    price: index === 0 ? "125" : "",
+}));
 
-const builds: Build[] = [
-    {
-        title: "Sheet Scheduler",
-        href: "https://sheetscheduler.com",
-        detail: "Scheduling across social platforms from Google Sheets.",
-    },
-    {
-        title: "Open Voice Agent",
-        href: "https://openvoiceagent.com",
-        detail: "Custom AI voice agents for webapps and phone.",
-    },
-];
+const defaultNotesTop = `Dear Ms. Jane Doe,\n\nPlease find below a cost-breakdown for the recent work completed. Please make payment at your earliest convenience, and do not hesitate to contact me with any questions.\n\nMany thanks,\nYour Name`;
 
-const formatUrl = (href: string) => {
-    try {
-        return new URL(href).host.replace(/^www\./, "");
-    } catch {
-        return href;
-    }
+const defaultNotesBottom = `Many thanks for your custom! I look forward to doing business with you again in due course.\n\nPayment terms: to be received within 60 days.`;
+
+const parseAmount = (value: string) => {
+    const numeric = Number.parseFloat(value.replace(/[^0-9.-]/g, ""));
+    return Number.isFinite(numeric) ? numeric : 0;
 };
 
-export default function VectorPage() {
-    const [isImageOpen, setIsImageOpen] = useState(false);
+const currencySymbols: Record<string, string> = {
+    USD: "$",
+    EUR: "€",
+    GBP: "£",
+    JPY: "¥",
+    AUD: "$",
+    CAD: "$",
+    CHF: "CHF",
+    CNY: "¥",
+    HKD: "$",
+    SGD: "$",
+    NZD: "$",
+    SEK: "kr",
+    NOK: "kr",
+    DKK: "kr",
+    INR: "₹",
+    KRW: "₩",
+    BRL: "R$",
+    MXN: "$",
+    ZAR: "R",
+    AED: "د.إ",
+    SAR: "﷼",
+    TRY: "₺",
+    PLN: "zł",
+    CZK: "Kč",
+    HUF: "Ft",
+    RON: "lei",
+    THB: "฿",
+    IDR: "Rp",
+    MYR: "RM",
+    PHP: "₱",
+    TWD: "NT$",
+};
+
+const formatCurrency = (value: number, currency: string) => {
+    if (!Number.isFinite(value)) return "0";
+    const symbol = currencySymbols[currency] ?? "";
+    return `${symbol}${value.toFixed(2)}`;
+};
+
+const getTaxRateFromLabel = (label: string) => {
+    const match = label.match(/\((\d+(?:\.\d+)?)%\)/);
+    if (!match) return 0;
+    return Number.parseFloat(match[1]) / 100;
+};
+
+export default function InvoiceToReplica() {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [rows, setRows] = useState<Row[]>(initialRows);
+    const [currency, setCurrency] = useState("USD");
+    const [taxEnabled, setTaxEnabled] = useState(false);
+    const [taxLabel, setTaxLabel] = useState("Sales Tax (20%)");
+    const [discountEnabled, setDiscountEnabled] = useState(false);
+    const [discountLabel, setDiscountLabel] = useState("Discount (10%)");
+    const [dateFormat, setDateFormat] = useState("MM/DD/YYYY");
+    const [poEnabled, setPoEnabled] = useState(false);
+    const [invoiceDate, setInvoiceDate] = useState("");
+
+    const totals = useMemo(() => {
+        const lineTotals = rows.map((row) => {
+            const quantity = parseAmount(row.quantity);
+            const price = parseAmount(row.price);
+            return quantity * price;
+        });
+        const subtotal = lineTotals.reduce((sum, value) => sum + value, 0);
+        const taxRate = taxEnabled ? getTaxRateFromLabel(taxLabel) : 0;
+        const discountRate = discountEnabled ? getTaxRateFromLabel(discountLabel) : 0;
+        const tax = subtotal * taxRate;
+        const discount = subtotal * discountRate;
+        const total = subtotal + tax - discount;
+        return { lineTotals, subtotal, tax, discount, total };
+    }, [rows, taxEnabled, taxLabel, discountEnabled, discountLabel]);
+
+    const today = useMemo(() => {
+        const date = new Date();
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = String(date.getFullYear());
+
+        switch (dateFormat) {
+            case "DD/MM/YYYY":
+                return `${day}/${month}/${year}`;
+            case "YYYY-MM-DD":
+                return `${year}-${month}-${day}`;
+            default:
+                return `${month}/${day}/${year}`;
+        }
+    }, [dateFormat]);
+
+    useEffect(() => {
+        setInvoiceDate(today);
+    }, [today]);
+
+    const updateRow = (index: number, updates: Partial<Row>) => {
+        setRows((prev) =>
+            prev.map((row, rowIndex) =>
+                rowIndex === index ? { ...row, ...updates } : row
+            )
+        );
+    };
+
+    const addRow = () => {
+        setRows((prev) => [...prev, { description: "", quantity: "", price: "" }]);
+    };
+
+    const removeRow = () => {
+        setRows((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+    };
 
     return (
-        <div
-            className="min-h-screen bg-[var(--bg)] text-[var(--ink)] selection:bg-[var(--ink)] selection:text-[var(--bg)]"
-            style={themeVars}
-        >
-            {isImageOpen ? (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Profile image"
-                    onClick={() => setIsImageOpen(false)}
-                >
-                    <button
-                        type="button"
-                        className="relative aspect-square w-full max-w-[520px] overflow-hidden rounded-full border border-[var(--stroke)] bg-[var(--panel)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
-                        onClick={(event: React.MouseEvent<HTMLButtonElement>) =>
-                            event.stopPropagation()
-                        }
-                    >
-                        <Image
-                            src="/profile.jpg"
-                            alt="Akira Sogo"
-                            fill
-                            sizes="(max-width: 640px) 90vw, 520px"
-                            className="object-cover object-top"
-                            priority
-                        />
-                    </button>
-                </div>
-            ) : null}
-            <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-12 px-6 py-16">
-                <header className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <button
-                            type="button"
-                            onClick={() => setIsImageOpen(true)}
-                            className="h-12 w-12 overflow-hidden rounded-full border border-[var(--stroke)] bg-[var(--panel)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
-                            aria-label="Open profile image"
-                        >
+        <div className="invoice-root min-h-screen">
+            {isModalOpen ? (
+                <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 py-16">
+                    <div className="relative w-full max-w-[560px] overflow-hidden rounded-[3px] border border-[var(--ova-border)] bg-[var(--ova-panel)] shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+                        <div className="border-b border-[var(--ova-border)] bg-black/80 px-6 py-4 text-center text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]">
+                            Want to save your invoices?
+                            <button
+                                type="button"
+                                aria-label="Close"
+                                className="absolute right-4 top-4 h-7 w-7 rounded-full border border-white/20 text-white hover:bg-white/10"
+                                onClick={() => setIsModalOpen(false)}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div className="border-b border-[var(--ova-border)] px-6 py-4 text-center">
                             <Image
-                                src="/profile.jpg"
-                                alt="Akira Sogo"
-                                width={48}
-                                height={48}
-                                className="h-full w-full object-cover object-top"
+                                src="/icon.svg"
+                                alt="Invoice"
+                                width={40}
+                                height={40}
+                                className="mx-auto"
                                 priority
                             />
-                        </button>
-                        <div className="flex flex-col text-[11px] font-mono uppercase tracking-[0.32em] text-[var(--muted)]">
-                            <div className="flex items-center gap-2">
-                                <span className="font-bold text-[var(--ink)]">Akira Sogo</span>
+                            <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                Akira Sogo
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-6 px-6 py-6 md:flex-row">
+                            <div className="w-full md:w-1/2">
+                                <ul className="space-y-2 text-sm text-[var(--ova-text-muted)]">
+                                    <li>Unbranded Invoices</li>
+                                    <li>Manage Clients</li>
+                                    <li>Estimates (Quotes)</li>
+                                    <li>Time &amp; Expense Tracking</li>
+                                    <li>Recurring Invoices</li>
+                                    <li>Accept Online Payments</li>
+                                </ul>
                                 <a
-                                    href="#"
-                                    aria-label="Akira Sogo on X"
-                                    className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                                    href="https://invoicely.com"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="mt-4 inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#151515] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
                                 >
-                                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
-                                        <path
-                                            fill="currentColor"
-                                            d="M18.244 2H21l-6.61 7.548L22 22h-6.534l-4.91-7.246L4.37 22H1.6l7.08-8.086L2 2h6.69l4.44 6.56L18.244 2zm-1.147 18h1.808L7.02 4H5.09l12.007 16z"
-                                        />
-                                    </svg>
+                                    Sign up now
                                 </a>
+                                <span className="ml-3 text-sm italic text-[var(--ova-text-subtle)]">
+                                    It's free!
+                                </span>
                             </div>
-                            <span>Developer</span>
-                            <span>London · Osaka</span>
+                            <div className="w-full text-center md:w-1/2">
+                                <p className="text-2xl italic leading-tight text-[var(--ova-text-subtle)]">
+                                    Download <br /> invoice here
+                                </p>
+                                <div className="my-3 text-4xl text-[var(--ova-text-subtle)]">↓</div>
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#f1f1f1] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#151515]"
+                                >
+                                    Download PDF Invoice
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    <a
-                        href="mailto:akira@akirasogo.com?subject=Contract%20Work"
-                        className="inline-flex items-center gap-2 rounded-full border border-[var(--stroke)] bg-[var(--panel)] px-3 py-2 text-[10px] font-mono uppercase tracking-[0.28em] text-[var(--muted)] transition hover:border-[var(--ink)] hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
-                    >
-                        Available for contract work
-                    </a>
+                </div>
+            ) : null}
+
+            <div className="relative z-10">
+                <header className="sticky top-0 z-20 border border-[var(--ova-border)] bg-black/80 backdrop-blur">
+                    <div className="mx-auto flex max-w-[820px] flex-wrap items-center justify-between gap-4 px-5 py-3">
+                        <div className="flex items-center gap-3">
+                            <Image src="/icon.svg" alt="Invoice" width={32} height={32} />
+                            <div>
+                                <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                    Akira Sogo
+                                </p>
+                                <p className="text-base font-semibold text-[var(--ova-text)]">
+                                    Invoice
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <span className="hidden text-[12px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)] sm:inline">
+                                FREE UNLIMITED INVOICES
+                            </span>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#121212] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                onClick={() => setIsModalOpen(true)}
+                            >
+                                Get PDF
+                            </button>
+                        </div>
+                    </div>
                 </header>
 
-                <section className="flex flex-col gap-6">
-                    <h1 className="font-space text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] tracking-[-0.03em] text-[var(--ink)]">
-                        Solve &amp; automate a solution to a business bottleneck{" "}
-                        <span className="font-space font-bold italic text-white">
-                            as-soon-as-possible
-                        </span>
-                        .
-                    </h1>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <a
-                            href="mailto:akira@akirasogo.com?subject=Custom%20Build"
-                            className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.25em] text-[var(--bg)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgba(0,0,0,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
-                        >
-                            Book custom work
-                            <ArrowUpRight size={14} />
-                        </a>
-                    </div>
-                </section>
-
-                <section id="builds" className="flex flex-col gap-4">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-[var(--muted)]">
-                        Shipped Jan 2026
-                    </p>
-                    <div className="flex flex-col gap-4">
-                        {builds.map((build) => (
-                            <a
-                                key={build.title}
-                                href={build.href}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex items-center justify-between gap-6 border-b border-[var(--stroke)] pb-4 text-[var(--ink)] transition hover:text-[var(--ink)]"
+                <main className="mx-auto max-w-[820px] px-5 pb-20 pt-10">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-[var(--ova-border)] bg-black/70 px-4 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                        <div className="flex flex-wrap items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                <span>Currency</span>
+                                <select
+                                    className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                    value={currency}
+                                    onChange={(event) => setCurrency(event.target.value)}
+                                >
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="GBP">GBP (£)</option>
+                                    <option value="JPY">JPY (¥)</option>
+                                    <option value="AUD">AUD ($)</option>
+                                    <option value="CAD">CAD ($)</option>
+                                    <option value="CHF">CHF (CHF)</option>
+                                    <option value="CNY">CNY (¥)</option>
+                                    <option value="HKD">HKD ($)</option>
+                                    <option value="SGD">SGD ($)</option>
+                                    <option value="NZD">NZD ($)</option>
+                                    <option value="SEK">SEK (kr)</option>
+                                    <option value="NOK">NOK (kr)</option>
+                                    <option value="DKK">DKK (kr)</option>
+                                    <option value="INR">INR (₹)</option>
+                                    <option value="KRW">KRW (₩)</option>
+                                    <option value="BRL">BRL (R$)</option>
+                                    <option value="MXN">MXN ($)</option>
+                                    <option value="ZAR">ZAR (R)</option>
+                                    <option value="AED">AED (د.إ)</option>
+                                    <option value="SAR">SAR (﷼)</option>
+                                    <option value="TRY">TRY (₺)</option>
+                                    <option value="PLN">PLN (zł)</option>
+                                    <option value="CZK">CZK (Kč)</option>
+                                    <option value="HUF">HUF (Ft)</option>
+                                    <option value="RON">RON (lei)</option>
+                                    <option value="THB">THB (฿)</option>
+                                    <option value="IDR">IDR (Rp)</option>
+                                    <option value="MYR">MYR (RM)</option>
+                                    <option value="PHP">PHP (₱)</option>
+                                    <option value="TWD">TWD (NT$)</option>
+                                </select>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span>Date</span>
+                                <select
+                                    className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                    value={dateFormat}
+                                    onChange={(event) => setDateFormat(event.target.value)}
+                                >
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                aria-pressed={taxEnabled}
+                                onClick={() => setTaxEnabled((prev) => !prev)}
                             >
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="font-space text-xl">{build.title}</h2>
-                                        <span className="rounded-full border border-[var(--stroke)] px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-[var(--muted)]">
-                                            {formatUrl(build.href)}
-                                        </span>
-                                    </div>
-                                    <p className="mt-2 text-sm text-[var(--muted)]">
-                                        {build.detail}
-                                    </p>
-                                </div>
-                                <ArrowUpRight size={18} className="text-[var(--muted)]" />
-                            </a>
-                        ))}
+                                Tax {taxEnabled ? "On" : "Off"}
+                            </button>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                aria-pressed={discountEnabled}
+                                onClick={() => setDiscountEnabled((prev) => !prev)}
+                            >
+                                Discount {discountEnabled ? "On" : "Off"}
+                            </button>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                aria-pressed={poEnabled}
+                                onClick={() => setPoEnabled((prev) => !prev)}
+                            >
+                                PO {poEnabled ? "On" : "Off"}
+                            </button>
+                        </div>
+                        <div className="flex items-center gap-3 text-[var(--ova-text)]">
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em]"
+                                onClick={addRow}
+                            >
+                                + Add row
+                            </button>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em]"
+                                onClick={removeRow}
+                            >
+                                – Delete row
+                            </button>
+                        </div>
                     </div>
-                </section>
+                    <section className="w-full">
+                        <div className="invoice-sheet">
+                            <div className="invoice-content">
+                                <div className="invoice-top-block">
+                                    <div className="text-right">
+                                        <input
+                                            className="invoice-input text-3xl font-bold text-right"
+                                            defaultValue="INVOICE"
+                                        />
+                                        <div className="mt-3 space-y-1.5">
+                                            <input
+                                                className="invoice-input text-right"
+                                                value={invoiceDate}
+                                                onChange={(event) => setInvoiceDate(event.target.value)}
+                                            />
+                                            <input
+                                                className="invoice-input text-right"
+                                                defaultValue="Invoice #1"
+                                            />
+                                            {poEnabled ? (
+                                                <input
+                                                    className="invoice-input text-right"
+                                                    defaultValue="PO 456001200"
+                                                />
+                                            ) : null}
+                                        </div>
+                                    </div>
+                                </div>
 
-                <section className="mt-2">
-                    <a
-                        href="mailto:akira@akirasogo.com?subject=Custom%20Build"
-                        className="block w-full rounded-full border border-white/20 bg-transparent px-6 py-3 text-center text-sm font-mono uppercase tracking-[0.28em] text-white transition hover:border-white/40 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                    >
-                        Request a custom-build
-                    </a>
-                </section>
-            </main>
+                                <div className="invoice-table-wrap overflow-hidden rounded-sm border border-[#aaa]">
+                                    <table className="invoice-table">
+                                    <colgroup>
+                                        <col className="w-[6%]" />
+                                        <col className="w-[52%]" />
+                                        <col className="w-[12%]" />
+                                        <col className="w-[14%]" />
+                                        <col className="w-[16%]" />
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Item Description</th>
+                                            <th>Quantity</th>
+                                            <th>Unit price ({currencySymbols[currency] ?? ""})</th>
+                                            <th>Total ({currencySymbols[currency] ?? ""})</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {rows.map((row, index) => (
+                                            <tr key={index}>
+                                                <td className="invoice-readonly">{index + 1}</td>
+                                                <td>
+                                                    <textarea
+                                                        className="invoice-description"
+                                                        value={row.description}
+                                                        rows={1}
+                                                        onChange={(event) =>
+                                                            updateRow(index, {
+                                                                description: event.target.value,
+                                                            })
+                                                        }
+                                                        onInput={(event) => {
+                                                            const target = event.currentTarget;
+                                                            target.style.height = "auto";
+                                                            target.style.height = `${target.scrollHeight}px`;
+                                                        }}
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        className="invoice-input"
+                                                        value={row.quantity}
+                                                        onChange={(event) =>
+                                                            updateRow(index, {
+                                                                quantity: event.target.value,
+                                                            })
+                                                        }
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        className="invoice-input"
+                                                        value={row.price}
+                                                        onChange={(event) =>
+                                                            updateRow(index, {
+                                                                price: event.target.value,
+                                                            })
+                                                        }
+                                                    />
+                                                </td>
+                                                <td className="invoice-readonly text-right">
+                                                    {formatCurrency(totals.lineTotals[index] ?? 0, currency)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colSpan={4}>
+                                                <input
+                                                    className="invoice-input font-semibold"
+                                                    defaultValue="Subtotal"
+                                                />
+                                            </th>
+                                            <th className="invoice-readonly text-right">
+                                                {formatCurrency(totals.subtotal, currency)}
+                                            </th>
+                                        </tr>
+                                        {taxEnabled ? (
+                                            <tr>
+                                                <th colSpan={4}>
+                                                    <input
+                                                        className="invoice-input font-semibold"
+                                                        value={taxLabel}
+                                                        onChange={(event) => setTaxLabel(event.target.value)}
+                                                    />
+                                                </th>
+                                                <th className="invoice-readonly text-right">
+                                                    {formatCurrency(totals.tax, currency)}
+                                                </th>
+                                            </tr>
+                                        ) : null}
+                                        {discountEnabled ? (
+                                            <tr>
+                                                <th colSpan={4}>
+                                                    <input
+                                                        className="invoice-input font-semibold"
+                                                        value={discountLabel}
+                                                        onChange={(event) => setDiscountLabel(event.target.value)}
+                                                    />
+                                                </th>
+                                                <th className="invoice-readonly text-right">
+                                                    {formatCurrency(totals.discount, currency)}
+                                                </th>
+                                            </tr>
+                                        ) : null}
+                                        <tr className="invoice-total-row">
+                                            <th colSpan={4}>
+                                                <input
+                                                    className="invoice-input font-semibold"
+                                                    defaultValue="Total"
+                                                />
+                                            </th>
+                                            <th className="invoice-readonly text-right">
+                                                {formatCurrency(totals.total, currency)}
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                    </table>
+                                </div>
+
+                                <div className="invoice-bottom grid gap-4 md:grid-cols-2">
+                                    <div>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
+                                            Payment details
+                                        </h3>
+                                        <div className="mt-2 space-y-1.5">
+                                            <input
+                                                className="invoice-input"
+                                                defaultValue="Bank: Example Bank"
+                                            />
+                                            <input
+                                                className="invoice-input"
+                                                defaultValue="Account name: Your Company Name"
+                                            />
+                                            <input
+                                                className="invoice-input"
+                                                defaultValue="IBAN: GB00 0000 0000 0000 0000 00"
+                                            />
+                                            <input
+                                                className="invoice-input"
+                                                defaultValue="SWIFT/BIC: EXAMPGB2L"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
+                                            Notes
+                                        </h3>
+                                        <textarea
+                                            className="invoice-notes mt-2"
+                                            defaultValue="Payment terms:"
+                                            rows={4}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            </div>
         </div>
     );
 }

@@ -13,8 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Akira Sogo",
-  description: "Linktree for Akira Sogo",
+  title: "Invoice",
+  description: "Invoice generator by Akira Sogo.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
