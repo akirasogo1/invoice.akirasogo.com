@@ -129,21 +129,217 @@
 
   .invoice-table thead th {
     text-align: left;
-    background: rgba(0, 0, 0, 0.12);
+    background: transparent;
   }
 
   .invoice-table tbody tr:nth-child(even) td {
-    background: rgba(0, 0, 0, 0.06);
+    background: transparent;
   }
 
   .invoice-table tfoot th,
   .invoice-table tfoot td {
-    background: rgba(0, 0, 0, 0.06);
+    background: transparent;
   }
 
   .invoice-total-row th,
   .invoice-total-row td {
     background: transparent;
+  }
+
+  /* Shading color variants */
+  .invoice-table.shading-grey thead th {
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .invoice-table.shading-grey tbody tr:nth-child(even) td {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .invoice-table.shading-grey tfoot th,
+  .invoice-table.shading-grey tfoot td {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .invoice-table.shading-blue thead th {
+    background: rgba(59, 130, 246, 0.15);
+  }
+
+  .invoice-table.shading-blue tbody tr:nth-child(even) td {
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .invoice-table.shading-blue tfoot th,
+  .invoice-table.shading-blue tfoot td {
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .invoice-table.shading-green thead th {
+    background: rgba(34, 197, 94, 0.15);
+  }
+
+  .invoice-table.shading-green tbody tr:nth-child(even) td {
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .invoice-table.shading-green tfoot th,
+  .invoice-table.shading-green tfoot td {
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .invoice-table.shading-yellow thead th {
+    background: rgba(234, 179, 8, 0.18);
+  }
+
+  .invoice-table.shading-yellow tbody tr:nth-child(even) td {
+    background: rgba(234, 179, 8, 0.1);
+  }
+
+  .invoice-table.shading-yellow tfoot th,
+  .invoice-table.shading-yellow tfoot td {
+    background: rgba(234, 179, 8, 0.1);
+  }
+
+  .invoice-table.shading-red thead th {
+    background: rgba(239, 68, 68, 0.15);
+  }
+
+  .invoice-table.shading-red tbody tr:nth-child(even) td {
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .invoice-table.shading-red tfoot th,
+  .invoice-table.shading-red tfoot td {
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .invoice-table.shading-lightblue thead th {
+    background: rgba(125, 211, 252, 0.18);
+  }
+
+  .invoice-table.shading-lightblue tbody tr:nth-child(even) td {
+    background: rgba(125, 211, 252, 0.1);
+  }
+
+  .invoice-table.shading-lightblue tfoot th,
+  .invoice-table.shading-lightblue tfoot td {
+    background: rgba(125, 211, 252, 0.1);
+  }
+
+  .invoice-table.shading-lightgreen thead th {
+    background: rgba(134, 239, 172, 0.18);
+  }
+
+  .invoice-table.shading-lightgreen tbody tr:nth-child(even) td {
+    background: rgba(134, 239, 172, 0.1);
+  }
+
+  .invoice-table.shading-lightgreen tfoot th,
+  .invoice-table.shading-lightgreen tfoot td {
+    background: rgba(134, 239, 172, 0.1);
+  }
+
+  .invoice-table.shading-orange thead th {
+    background: rgba(249, 115, 22, 0.15);
+  }
+
+  .invoice-table.shading-orange tbody tr:nth-child(even) td {
+    background: rgba(249, 115, 22, 0.08);
+  }
+
+  .invoice-table.shading-orange tfoot th,
+  .invoice-table.shading-orange tfoot td {
+    background: rgba(249, 115, 22, 0.08);
+  }
+
+  .invoice-table.shading-pink thead th {
+    background: rgba(236, 72, 153, 0.15);
+  }
+
+  .invoice-table.shading-pink tbody tr:nth-child(even) td {
+    background: rgba(236, 72, 153, 0.08);
+  }
+
+  .invoice-table.shading-pink tfoot th,
+  .invoice-table.shading-pink tfoot td {
+    background: rgba(236, 72, 153, 0.08);
+  }
+
+  .invoice-table.shading-purple thead th {
+    background: rgba(168, 85, 247, 0.15);
+  }
+
+  .invoice-table.shading-purple tbody tr:nth-child(even) td {
+    background: rgba(168, 85, 247, 0.08);
+  }
+
+  .invoice-table.shading-purple tfoot th,
+  .invoice-table.shading-purple tfoot td {
+    background: rgba(168, 85, 247, 0.08);
+  }
+
+  .invoice-table.shading-indigo thead th {
+    background: rgba(99, 102, 241, 0.15);
+  }
+
+  .invoice-table.shading-indigo tbody tr:nth-child(even) td {
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  .invoice-table.shading-indigo tfoot th,
+  .invoice-table.shading-indigo tfoot td {
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  .invoice-table.shading-teal thead th {
+    background: rgba(20, 184, 166, 0.15);
+  }
+
+  .invoice-table.shading-teal tbody tr:nth-child(even) td {
+    background: rgba(20, 184, 166, 0.08);
+  }
+
+  .invoice-table.shading-teal tfoot th,
+  .invoice-table.shading-teal tfoot td {
+    background: rgba(20, 184, 166, 0.08);
+  }
+
+  .invoice-table.shading-cyan thead th {
+    background: rgba(6, 182, 212, 0.15);
+  }
+
+  .invoice-table.shading-cyan tbody tr:nth-child(even) td {
+    background: rgba(6, 182, 212, 0.08);
+  }
+
+  .invoice-table.shading-cyan tfoot th,
+  .invoice-table.shading-cyan tfoot td {
+    background: rgba(6, 182, 212, 0.08);
+  }
+
+  .invoice-table.shading-brown thead th {
+    background: rgba(120, 53, 15, 0.15);
+  }
+
+  .invoice-table.shading-brown tbody tr:nth-child(even) td {
+    background: rgba(120, 53, 15, 0.08);
+  }
+
+  .invoice-table.shading-brown tfoot th,
+  .invoice-table.shading-brown tfoot td {
+    background: rgba(120, 53, 15, 0.08);
+  }
+
+  .invoice-table.shading-slate thead th {
+    background: rgba(51, 65, 85, 0.15);
+  }
+
+  .invoice-table.shading-slate tbody tr:nth-child(even) td {
+    background: rgba(51, 65, 85, 0.08);
+  }
+
+  .invoice-table.shading-slate tfoot th,
+  .invoice-table.shading-slate tfoot td {
+    background: rgba(51, 65, 85, 0.08);
   }
 
   .invoice-readonly {

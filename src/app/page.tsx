@@ -67,6 +67,257 @@ const currencySymbols: Record<string, string> = {
     TWD: "NT$",
 };
 
+const paymentPresets: Record<string, Array<{ label: string; placeholder: string }>> = {
+    USD: [
+        { label: "Bank", placeholder: "Bank: First National Bank" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Routing number", placeholder: "Routing number: 021000021" },
+        { label: "Account number", placeholder: "Account number: 000123456789" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    EUR: [
+        { label: "Bank", placeholder: "Bank: Example Bank EU" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: DE00 0000 0000 0000 0000 00" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: DEUTDEFF" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    GBP: [
+        { label: "Bank", placeholder: "Bank: Example Bank UK" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Sort code", placeholder: "Sort code: 00-00-00" },
+        { label: "Account number", placeholder: "Account number: 12345678" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    JPY: [
+        { label: "Bank", placeholder: "Bank: Example Bank JP" },
+        { label: "Branch", placeholder: "Branch: Shibuya" },
+        { label: "Account type", placeholder: "Account type: Ordinary" },
+        { label: "Account number", placeholder: "Account number: 1234567" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    AUD: [
+        { label: "Bank", placeholder: "Bank: Example Bank AU" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "BSB", placeholder: "BSB: 000-000" },
+        { label: "Account number", placeholder: "Account number: 12345678" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    CAD: [
+        { label: "Bank", placeholder: "Bank: Example Bank CA" },
+        { label: "Institution number", placeholder: "Institution number: 000" },
+        { label: "Transit number", placeholder: "Transit number: 00000" },
+        { label: "Account number", placeholder: "Account number: 0000000" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    CHF: [
+        { label: "Bank", placeholder: "Bank: Example Bank CH" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: CH00 0000 0000 0000 0000 0" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: ZKBKCHZZ80A" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    CNY: [
+        { label: "Bank", placeholder: "Bank: Example Bank CN" },
+        { label: "Branch", placeholder: "Branch: Pudong" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 6222 0000 0000 0000" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    HKD: [
+        { label: "Bank", placeholder: "Bank: Example Bank HK" },
+        { label: "Branch code", placeholder: "Branch code: 000" },
+        { label: "Account number", placeholder: "Account number: 000-000000-000" },
+        { label: "SWIFT", placeholder: "SWIFT: HSBCHKHHHKH" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    SGD: [
+        { label: "Bank", placeholder: "Bank: Example Bank SG" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000-000-000" },
+        { label: "SWIFT", placeholder: "SWIFT: DBSGSGSG" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    NZD: [
+        { label: "Bank", placeholder: "Bank: Example Bank NZ" },
+        { label: "Branch", placeholder: "Branch: 00-0000" },
+        { label: "Account number", placeholder: "Account number: 0000000-00" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    SEK: [
+        { label: "Bank", placeholder: "Bank: Example Bank SE" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: SE00 0000 0000 0000 0000 00" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: ESSESESS" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    NOK: [
+        { label: "Bank", placeholder: "Bank: Example Bank NO" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: NO00 0000 0000 000" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: DNBANOKK" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    DKK: [
+        { label: "Bank", placeholder: "Bank: Example Bank DK" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: DK00 0000 0000 0000 00" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: DABADKKK" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    INR: [
+        { label: "Bank", placeholder: "Bank: Example Bank IN" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000000000000" },
+        { label: "IFSC", placeholder: "IFSC: ABCD0001234" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    KRW: [
+        { label: "Bank", placeholder: "Bank: Example Bank KR" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000-0000-0000" },
+        { label: "SWIFT", placeholder: "SWIFT: KOEXKRSE" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    BRL: [
+        { label: "Bank", placeholder: "Bank: Example Bank BR" },
+        { label: "Agency", placeholder: "Agency: 0000" },
+        { label: "Account number", placeholder: "Account number: 000000-0" },
+        { label: "CPF/CNPJ", placeholder: "CPF/CNPJ: 000.000.000-00" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    MXN: [
+        { label: "Bank", placeholder: "Bank: Example Bank MX" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "CLABE", placeholder: "CLABE: 000000000000000000" },
+        { label: "Account number", placeholder: "Account number: 0000000000" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    ZAR: [
+        { label: "Bank", placeholder: "Bank: Example Bank ZA" },
+        { label: "Branch code", placeholder: "Branch code: 000000" },
+        { label: "Account number", placeholder: "Account number: 0000000000" },
+        { label: "Account type", placeholder: "Account type: Current" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    AED: [
+        { label: "Bank", placeholder: "Bank: Example Bank AE" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: AE00 0000 0000 0000 0000 000" },
+        { label: "SWIFT", placeholder: "SWIFT: ABDI AE AD" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    SAR: [
+        { label: "Bank", placeholder: "Bank: Example Bank SA" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: SA00 0000 0000 0000 0000 0000" },
+        { label: "SWIFT", placeholder: "SWIFT: BICSSAJA" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    TRY: [
+        { label: "Bank", placeholder: "Bank: Example Bank TR" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: TR00 0000 0000 0000 0000 0000 00" },
+        { label: "SWIFT", placeholder: "SWIFT: TGBATRIS" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    PLN: [
+        { label: "Bank", placeholder: "Bank: Example Bank PL" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: PL00 0000 0000 0000 0000 0000 00" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: BPKOPLPW" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    CZK: [
+        { label: "Bank", placeholder: "Bank: Example Bank CZ" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000000-0000000000" },
+        { label: "IBAN", placeholder: "IBAN: CZ00 0000 0000 0000 0000 0000" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    HUF: [
+        { label: "Bank", placeholder: "Bank: Example Bank HU" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: HU00 0000 0000 0000 0000 0000" },
+        { label: "SWIFT", placeholder: "SWIFT: OTPVHUHB" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    RON: [
+        { label: "Bank", placeholder: "Bank: Example Bank RO" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "IBAN", placeholder: "IBAN: RO00 0000 0000 0000 0000 0000" },
+        { label: "BIC/SWIFT", placeholder: "BIC/SWIFT: BRDEROBU" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    THB: [
+        { label: "Bank", placeholder: "Bank: Example Bank TH" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000-000-0000" },
+        { label: "SWIFT", placeholder: "SWIFT: BKKBTHBK" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    IDR: [
+        { label: "Bank", placeholder: "Bank: Example Bank ID" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000000000000" },
+        { label: "SWIFT", placeholder: "SWIFT: BMRIIDJA" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    MYR: [
+        { label: "Bank", placeholder: "Bank: Example Bank MY" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 0000000000" },
+        { label: "SWIFT", placeholder: "SWIFT: BIMBMYKL" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    PHP: [
+        { label: "Bank", placeholder: "Bank: Example Bank PH" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 0000-0000-0000" },
+        { label: "SWIFT", placeholder: "SWIFT: BOPIPHMM" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+    TWD: [
+        { label: "Bank", placeholder: "Bank: Example Bank TW" },
+        { label: "Account name", placeholder: "Account name: Your Company Name" },
+        { label: "Account number", placeholder: "Account number: 000000000000" },
+        { label: "SWIFT", placeholder: "SWIFT: BKTWTWTP" },
+        { label: "Reference", placeholder: "Reference: Invoice number" },
+        { label: "Payment link", placeholder: "Payment link: https://pay.yourcompany.com" },
+    ],
+};
+
 const formatCurrency = (value: number, currency: string) => {
     if (!Number.isFinite(value)) return "0";
     const symbol = currencySymbols[currency] ?? "";
@@ -104,6 +355,8 @@ export default function InvoiceToReplica() {
     const [discountLabel, setDiscountLabel] = useState("Discount (10%)");
     const [dateFormat, setDateFormat] = useState("MM/DD/YYYY");
     const [poEnabled, setPoEnabled] = useState(false);
+    const [shadingEnabled, setShadingEnabled] = useState(true);
+    const [shadingColor, setShadingColor] = useState("grey");
     const [invoiceDate, setInvoiceDate] = useState("");
     const [dueDate, setDueDate] = useState("");
     const [capacityReached, setCapacityReached] = useState(false);
@@ -126,6 +379,11 @@ export default function InvoiceToReplica() {
         const total = subtotal + tax - discount;
         return { lineTotals, subtotal, tax, discount, total };
     }, [rows, taxEnabled, taxLabel, discountEnabled, discountLabel]);
+
+    const paymentFields = useMemo(
+        () => paymentPresets[currency] ?? paymentPresets.USD,
+        [currency]
+    );
 
     const today = useMemo(() => formatDate(new Date(), dateFormat), [dateFormat]);
     const defaultDueDate = useMemo(() => {
@@ -151,12 +409,20 @@ export default function InvoiceToReplica() {
             const totalRect = totalRow.getBoundingClientRect();
             const bottomRect = bottom.getBoundingClientRect();
             const sampleInput = sheet.querySelector<HTMLInputElement>(".invoice-input");
-            const lineHeight = sampleInput
-                ? Number.parseFloat(getComputedStyle(sampleInput).lineHeight)
-                : 16;
+            let lineHeight = 16;
+            if (sampleInput) {
+                const styles = getComputedStyle(sampleInput);
+                const parsedLineHeight = Number.parseFloat(styles.lineHeight);
+                if (Number.isFinite(parsedLineHeight)) {
+                    lineHeight = parsedLineHeight;
+                } else {
+                    const fontSize = Number.parseFloat(styles.fontSize);
+                    lineHeight = Number.isFinite(fontSize) ? fontSize * 1.25 : 16;
+                }
+            }
             const totalBottom = totalRect.bottom - sheetRect.top;
             const bottomTop = bottomRect.top - sheetRect.top;
-            const threshold = bottomTop - lineHeight * 2;
+            const threshold = bottomTop - lineHeight * 4;
             setCapacityReached(totalBottom >= threshold);
         };
 
@@ -194,7 +460,7 @@ export default function InvoiceToReplica() {
                             <button
                                 type="button"
                                 aria-label="Close"
-                                className="absolute right-4 top-4 h-7 w-7 rounded-full border border-white/20 text-white hover:bg-white/10"
+                                className="absolute right-4 top-4 h-7 w-7 rounded-full border border-white/20 text-white transition-all duration-200 hover:scale-110 hover:bg-white/20 hover:shadow-lg"
                                 onClick={() => setIsModalOpen(false)}
                             >
                                 ×
@@ -227,7 +493,7 @@ export default function InvoiceToReplica() {
                                     href="https://invoicely.com"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="mt-4 inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#151515] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                    className="mt-4 inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#151515] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-lg"
                                 >
                                     Sign up now
                                 </a>
@@ -242,7 +508,7 @@ export default function InvoiceToReplica() {
                                 <div className="my-3 text-4xl text-[var(--ova-text-subtle)]">↓</div>
                                 <button
                                     type="button"
-                                    className="inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#f1f1f1] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#151515]"
+                                    className="inline-flex items-center justify-center rounded-[3px] border border-[var(--ova-border)] bg-[#f1f1f1] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#151515] transition-all duration-200 hover:scale-105 hover:bg-white hover:shadow-xl"
                                 >
                                     Download PDF Invoice
                                 </button>
@@ -270,13 +536,6 @@ export default function InvoiceToReplica() {
                             <span className="hidden text-[12px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)] sm:inline">
                                 FREE UNLIMITED INVOICES
                             </span>
-                            <button
-                                type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#121212] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
-                                onClick={() => setIsModalOpen(true)}
-                            >
-                                Get PDF
-                            </button>
                         </div>
                     </div>
                 </header>
@@ -338,7 +597,7 @@ export default function InvoiceToReplica() {
                             </div>
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
                                 aria-pressed={taxEnabled}
                                 onClick={() => setTaxEnabled((prev) => !prev)}
                             >
@@ -346,7 +605,7 @@ export default function InvoiceToReplica() {
                             </button>
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
                                 aria-pressed={discountEnabled}
                                 onClick={() => setDiscountEnabled((prev) => !prev)}
                             >
@@ -354,17 +613,51 @@ export default function InvoiceToReplica() {
                             </button>
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
                                 aria-pressed={poEnabled}
                                 onClick={() => setPoEnabled((prev) => !prev)}
                             >
                                 PO {poEnabled ? "On" : "Off"}
                             </button>
+                            <button
+                                type="button"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
+                                aria-pressed={shadingEnabled}
+                                onClick={() => setShadingEnabled((prev) => !prev)}
+                            >
+                                Shading {shadingEnabled ? "On" : "Off"}
+                            </button>
+                            {shadingEnabled ? (
+                                <div className="flex items-center gap-2">
+                                    <span>Color</span>
+                                    <select
+                                        className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text)]"
+                                        value={shadingColor}
+                                        onChange={(event) => setShadingColor(event.target.value)}
+                                    >
+                                        <option value="grey">Grey</option>
+                                        <option value="blue">Blue</option>
+                                        <option value="lightblue">Light Blue</option>
+                                        <option value="green">Green</option>
+                                        <option value="lightgreen">Light Green</option>
+                                        <option value="yellow">Yellow</option>
+                                        <option value="orange">Orange</option>
+                                        <option value="red">Red</option>
+                                        <option value="pink">Pink</option>
+                                        <option value="purple">Purple</option>
+                                        <option value="indigo">Indigo</option>
+                                        <option value="teal">Teal</option>
+                                        <option value="cyan">Cyan</option>
+                                        <option value="brown">Brown</option>
+                                        <option value="slate">Slate</option>
+                                    </select>
+                                </div>
+                            ) : null}
                         </div>
                         <div className="flex items-center gap-3 text-[var(--ova-text)]">
                             <button
                                 type="button"
-                                className={`rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] ${capacityReached ? "opacity-40" : ""}`}
+                                className={`rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${capacityReached ? "opacity-40" : "hover:scale-105 hover:bg-[#252525] hover:shadow-md"}`}
                                 onClick={addRow}
                                 disabled={capacityReached}
                             >
@@ -372,7 +665,7 @@ export default function InvoiceToReplica() {
                             </button>
                             <button
                                 type="button"
-                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em]"
+                                className="rounded-[3px] border border-[var(--ova-border)] bg-[#141414] px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 hover:scale-105 hover:bg-[#252525] hover:shadow-md"
                                 onClick={removeRow}
                             >
                                 – Delete row
@@ -453,7 +746,7 @@ export default function InvoiceToReplica() {
                             </div>
 
                             <div className="invoice-table-wrap overflow-hidden">
-                                <table className="invoice-table">
+                                <table className={`invoice-table ${shadingEnabled ? `shading-${shadingColor}` : 'shading-none'}`}>
                                     <colgroup>
                                         <col className="w-[6%]" />
                                         <col className="w-[52%]" />
@@ -472,15 +765,20 @@ export default function InvoiceToReplica() {
                                     </thead>
                                     <tbody>
                                         {rows.map((row, index) => (
-                                                <tr key={index}>
-                                                    <td className="invoice-readonly">{index + 1}</td>
-                                                    <td>
-                                                        <textarea
-                                                            className="invoice-description"
+                                            <tr key={index}>
+                                                <td className="invoice-readonly">{index + 1}</td>
+                                                <td>
+                                                    <textarea
+                                                        className="invoice-description"
                                                             value={row.description}
                                                             rows={1}
                                                             onChange={(event) => {
+                                                                const nextValue = event.target.value;
+                                                                const currentValue = row.description;
+                                                                const isShrinking =
+                                                                    nextValue.length <= currentValue.length;
                                                                 if (
+                                                                    !isShrinking &&
                                                                     capacityReached &&
                                                                     event.currentTarget.scrollHeight >
                                                                         event.currentTarget.clientHeight + 1
@@ -488,7 +786,7 @@ export default function InvoiceToReplica() {
                                                                     return;
                                                                 }
                                                                 updateRow(index, {
-                                                                    description: event.target.value,
+                                                                    description: nextValue,
                                                                 });
                                                             }}
                                                             onInput={(event) => {
@@ -503,7 +801,7 @@ export default function InvoiceToReplica() {
                                                                 }px`;
                                                             }}
                                                         />
-                                                    </td>
+                                                </td>
                                                 <td>
                                                     <input
                                                         className="invoice-input"
@@ -588,44 +886,90 @@ export default function InvoiceToReplica() {
                                 </div>
 
                             <div ref={invoiceBottomRef} className="invoice-bottom grid gap-4 md:grid-cols-2">
-                                    <div>
-                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
-                                            Payment details
-                                        </h3>
-                                        <div className="mt-2 space-y-1.5">
+                                <div>
+                                    <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
+                                        Payment details
+                                    </h3>
+                                    <div className="mt-2 space-y-1.5">
+                                        {paymentFields.map((field) => (
                                             <input
+                                                key={field.label}
                                                 className="invoice-input"
-                                                defaultValue="Bank: Example Bank"
+                                                defaultValue=""
+                                                placeholder={field.placeholder}
+                                                aria-label={field.label}
                                             />
-                                            <input
-                                                className="invoice-input"
-                                                defaultValue="Account name: Your Company Name"
-                                            />
-                                            <input
-                                                className="invoice-input"
-                                                defaultValue="IBAN: GB00 0000 0000 0000 0000 00"
-                                            />
-                                            <input
-                                                className="invoice-input"
-                                                defaultValue="SWIFT/BIC: EXAMPGB2L"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
-                                            Notes
-                                        </h3>
-                                        <textarea
-                                            className="invoice-notes mt-2"
-                                            defaultValue="Payment terms:"
-                                            rows={4}
-                                        />
+                                        ))}
                                     </div>
                                 </div>
+                                <div>
+                                    <h3 className="text-sm font-semibold uppercase tracking-wide text-[#363B4D]">
+                                        Notes
+                                    </h3>
+                                    <textarea
+                                        className="invoice-notes mt-2"
+                                        defaultValue="Payment terms:"
+                                        rows={4}
+                                    />
+                                </div>
+                            </div>
                             </div>
                         </div>
                     </section>
                 </main>
+
+                <button
+                    type="button"
+                    className="group fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full px-10 py-4 text-[15px] font-bold uppercase tracking-[0.2em] text-[var(--ova-text)] shadow-[0_16px_48px_rgba(0,0,0,0.6)] transition-all duration-300 hover:scale-110 hover:shadow-[0_20px_60px_rgba(0,0,0,0.8)]"
+                    style={{
+                        background: 'linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%)',
+                        position: 'fixed',
+                        zIndex: 9999,
+                    }}
+                    onClick={() => setIsModalOpen(true)}
+                >
+                    <span className="relative z-10">Download PDF</span>
+                    <span
+                        className="absolute inset-0 rounded-full gold-shimmer-border"
+                        style={{
+                            padding: '3px',
+                            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            maskComposite: 'exclude',
+                        }}
+                    />
+                    <style jsx>{`
+                        @keyframes goldShimmer {
+                            0% {
+                                background-position: 0% 50%;
+                            }
+                            50% {
+                                background-position: 100% 50%;
+                            }
+                            100% {
+                                background-position: 0% 50%;
+                            }
+                        }
+                        .gold-shimmer-border {
+                            background: linear-gradient(
+                                90deg,
+                                #6b5600 0%,
+                                #8B7500 10%,
+                                #B8860B 20%,
+                                #DAA520 30%,
+                                #FFD700 40%,
+                                #FFED4E 50%,
+                                #FFD700 60%,
+                                #DAA520 70%,
+                                #B8860B 80%,
+                                #8B7500 90%,
+                                #6b5600 100%
+                            );
+                            background-size: 200% 100%;
+                            animation: goldShimmer 2.5s linear infinite;
+                        }
+                    `}</style>
+                </button>
             </div>
         </div>
     );
