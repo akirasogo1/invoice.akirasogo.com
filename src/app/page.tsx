@@ -358,12 +358,15 @@ export default function InvoiceToReplica() {
     const [shadingEnabled, setShadingEnabled] = useState(true);
     const [shadingColor, setShadingColor] = useState("grey");
     const [invoiceDate, setInvoiceDate] = useState("");
-    const [dueDate, setDueDate] = useState("");
+    const [billedTo, setBilledTo] = useState("");
+    const [from, setFrom] = useState("");
     const [capacityReached, setCapacityReached] = useState(false);
 
     const invoiceSheetRef = useRef<HTMLDivElement | null>(null);
     const totalRowRef = useRef<HTMLTableRowElement | null>(null);
     const invoiceBottomRef = useRef<HTMLDivElement | null>(null);
+    const billedToRef = useRef<HTMLTextAreaElement | null>(null);
+    const fromRef = useRef<HTMLTextAreaElement | null>(null);
 
     const totals = useMemo(() => {
         const lineTotals = rows.map((row) => {
@@ -394,8 +397,7 @@ export default function InvoiceToReplica() {
 
     useEffect(() => {
         setInvoiceDate(today);
-        setDueDate(defaultDueDate);
-    }, [today, defaultDueDate]);
+    }, [today]);
 
     useLayoutEffect(() => {
         const sheet = invoiceSheetRef.current;
@@ -704,8 +706,7 @@ export default function InvoiceToReplica() {
                                             </p>
                                             <input
                                                 className="invoice-input mt-1 text-left"
-                                                value={dueDate}
-                                                onChange={(event) => setDueDate(event.target.value)}
+                                                defaultValue=""
                                             />
                                         </div>
                                     </div>
@@ -715,8 +716,45 @@ export default function InvoiceToReplica() {
                                                 Billed To
                                             </p>
                                             <textarea
-                                                className="invoice-description mt-1"
+                                                ref={billedToRef}
+                                                className="invoice-address-field mt-1"
                                                 rows={7}
+                                                value={billedTo}
+                                                onInput={(e) => {
+                                                    const textarea = e.currentTarget;
+                                                    if (textarea.scrollHeight > textarea.clientHeight) {
+                                                        // Content overflows, revert to previous value
+                                                        e.currentTarget.value = billedTo;
+                                                    } else {
+                                                        setBilledTo(e.currentTarget.value);
+                                                    }
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        const lines = billedTo.split('\n');
+                                                        if (lines.length >= 7) {
+                                                            e.preventDefault();
+                                                        }
+                                                    }
+                                                }}
+                                                onPaste={(e) => {
+                                                    e.preventDefault();
+                                                    const pastedText = e.clipboardData.getData('text');
+                                                    const textarea = e.currentTarget;
+                                                    const start = textarea.selectionStart;
+                                                    const end = textarea.selectionEnd;
+                                                    const newValue = billedTo.substring(0, start) + pastedText + billedTo.substring(end);
+
+                                                    // Test if pasted content fits
+                                                    textarea.value = newValue;
+                                                    if (textarea.scrollHeight > textarea.clientHeight) {
+                                                        // Doesn't fit, revert
+                                                        textarea.value = billedTo;
+                                                    } else {
+                                                        setBilledTo(newValue);
+                                                    }
+                                                }}
+                                                placeholder="Client name and address"
                                             />
                                         </div>
                                         <div>
@@ -724,8 +762,45 @@ export default function InvoiceToReplica() {
                                                 From
                                             </p>
                                             <textarea
-                                                className="invoice-description mt-1"
+                                                ref={fromRef}
+                                                className="invoice-address-field mt-1"
                                                 rows={7}
+                                                value={from}
+                                                onInput={(e) => {
+                                                    const textarea = e.currentTarget;
+                                                    if (textarea.scrollHeight > textarea.clientHeight) {
+                                                        // Content overflows, revert to previous value
+                                                        e.currentTarget.value = from;
+                                                    } else {
+                                                        setFrom(e.currentTarget.value);
+                                                    }
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        const lines = from.split('\n');
+                                                        if (lines.length >= 7) {
+                                                            e.preventDefault();
+                                                        }
+                                                    }
+                                                }}
+                                                onPaste={(e) => {
+                                                    e.preventDefault();
+                                                    const pastedText = e.clipboardData.getData('text');
+                                                    const textarea = e.currentTarget;
+                                                    const start = textarea.selectionStart;
+                                                    const end = textarea.selectionEnd;
+                                                    const newValue = from.substring(0, start) + pastedText + from.substring(end);
+
+                                                    // Test if pasted content fits
+                                                    textarea.value = newValue;
+                                                    if (textarea.scrollHeight > textarea.clientHeight) {
+                                                        // Doesn't fit, revert
+                                                        textarea.value = from;
+                                                    } else {
+                                                        setFrom(newValue);
+                                                    }
+                                                }}
+                                                placeholder="Your name and address"
                                             />
                                         </div>
                                         {poEnabled ? (
@@ -953,20 +1028,20 @@ export default function InvoiceToReplica() {
                         .gold-shimmer-border {
                             background: linear-gradient(
                                 90deg,
-                                #6b5600 0%,
-                                #8B7500 10%,
-                                #B8860B 20%,
-                                #DAA520 30%,
-                                #FFD700 40%,
-                                #FFED4E 50%,
-                                #FFD700 60%,
-                                #DAA520 70%,
-                                #B8860B 80%,
-                                #8B7500 90%,
-                                #6b5600 100%
+                                #666666 0%,
+                                #888888 10%,
+                                #aaaaaa 20%,
+                                #cccccc 30%,
+                                #eeeeee 40%,
+                                #ffffff 50%,
+                                #eeeeee 60%,
+                                #cccccc 70%,
+                                #aaaaaa 80%,
+                                #888888 90%,
+                                #666666 100%
                             );
                             background-size: 200% 100%;
-                            animation: goldShimmer 2.5s linear infinite;
+                            animation: goldShimmer 5s linear infinite;
                         }
                     `}</style>
                 </button>
