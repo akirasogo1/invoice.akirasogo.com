@@ -833,18 +833,6 @@ export default function InvoiceToReplica() {
                                 <button
                                     type="button"
                                     className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
-                                        shadingEnabled
-                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
-                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
-                                    }`}
-                                    aria-pressed={shadingEnabled}
-                                    onClick={() => setShadingEnabled((prev) => !prev)}
-                                >
-                                    Row Shading
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
                                         paperTextureEnabled
                                             ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
                                             : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
@@ -853,6 +841,18 @@ export default function InvoiceToReplica() {
                                     onClick={() => setPaperTextureEnabled((prev) => !prev)}
                                 >
                                     Paper Texture
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        shadingEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={shadingEnabled}
+                                    onClick={() => setShadingEnabled((prev) => !prev)}
+                                >
+                                    Row Shading
                                 </button>
                                 {shadingEnabled && (
                                     <div className="flex items-center gap-2">
