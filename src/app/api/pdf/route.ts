@@ -120,7 +120,8 @@ export async function POST(req: NextRequest) {
         });
 
         const safeName = sanitizeFilename(filename ?? "invoice");
-        return new Response(pdf, {
+        const pdfBuffer = Buffer.from(pdf);
+        return new Response(pdfBuffer, {
             headers: {
                 "Content-Type": "application/pdf",
                 "Content-Disposition": `attachment; filename="${safeName}.pdf"`,
