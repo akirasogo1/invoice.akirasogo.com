@@ -662,9 +662,14 @@ export default function InvoiceToReplica() {
                         <div className="flex items-center gap-3">
                             <Image src="/icon.svg" alt="Invoice" width={32} height={32} />
                             <div>
-                                <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
+                                <a
+                                    href="https://akirasogo.com"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)] transition-colors hover:text-[var(--ova-text)]"
+                                >
                                     Akira Sogo
-                                </p>
+                                </a>
                                 <p className="text-base font-semibold text-[var(--ova-text)]">
                                     Invoice
                                 </p>
