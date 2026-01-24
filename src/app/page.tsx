@@ -26,6 +26,7 @@ type InvoicePdfState = {
     poEnabled: boolean;
     shadingEnabled: boolean;
     shadingColor: string;
+    paperTextureEnabled: boolean;
     invoiceDate: string;
     billedTo: string;
     from: string;
@@ -383,6 +384,7 @@ export default function InvoiceToReplica() {
     const [poEnabled, setPoEnabled] = useState(false);
     const [shadingEnabled, setShadingEnabled] = useState(false);
     const [shadingColor, setShadingColor] = useState("grey");
+    const [paperTextureEnabled, setPaperTextureEnabled] = useState(true);
     const [invoiceDate, setInvoiceDate] = useState("");
     const [billedTo, setBilledTo] = useState("");
     const [from, setFrom] = useState("");
@@ -485,6 +487,7 @@ export default function InvoiceToReplica() {
             setPoEnabled(payload.state.poEnabled);
             setShadingEnabled(payload.state.shadingEnabled);
             setShadingColor(payload.state.shadingColor);
+            setPaperTextureEnabled(payload.state.paperTextureEnabled);
             setInvoiceDate(payload.state.invoiceDate);
             setBilledTo(payload.state.billedTo);
             setFrom(payload.state.from);
@@ -569,6 +572,7 @@ export default function InvoiceToReplica() {
                 poEnabled,
                 shadingEnabled,
                 shadingColor,
+                paperTextureEnabled,
                 invoiceDate,
                 billedTo,
                 from,
@@ -838,6 +842,18 @@ export default function InvoiceToReplica() {
                                 >
                                     Row Shading
                                 </button>
+                                <button
+                                    type="button"
+                                    className={`rounded-[3px] border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] transition-all duration-200 ${
+                                        paperTextureEnabled
+                                            ? 'border-[var(--ova-text)] bg-[var(--ova-text)] text-black'
+                                            : 'border-[var(--ova-border)] bg-transparent text-[var(--ova-text)] hover:border-[var(--ova-text-subtle)]'
+                                    }`}
+                                    aria-pressed={paperTextureEnabled}
+                                    onClick={() => setPaperTextureEnabled((prev) => !prev)}
+                                >
+                                    Paper Texture
+                                </button>
                                 {shadingEnabled && (
                                     <div className="flex items-center gap-2">
                                         <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--ova-text-subtle)]">
@@ -898,7 +914,10 @@ export default function InvoiceToReplica() {
                         </div>
                     </div>
                     <section className="w-full">
-                        <div ref={invoiceSheetRef} className="invoice-sheet">
+                        <div
+                            ref={invoiceSheetRef}
+                            className={`invoice-sheet ${paperTextureEnabled ? "paper-texture" : ""}`}
+                        >
                             <div className="invoice-content">
                             <div className="invoice-top-block">
                                 <div className="space-y-4">
