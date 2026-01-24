@@ -73,6 +73,21 @@ const getTaxRateFromLabel = (label: string) => {
     return Number.parseFloat(match[1]) / 100;
 };
 
+const formatDate = (date: Date, format: string) => {
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = String(date.getFullYear());
+
+    switch (format) {
+        case "DD/MM/YYYY":
+            return `${day}/${month}/${year}`;
+        case "YYYY-MM-DD":
+            return `${year}-${month}-${day}`;
+        default:
+            return `${month}/${day}/${year}`;
+    }
+};
+
 export default function InvoiceToReplica() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [rows, setRows] = useState<Row[]>(initialRows);
@@ -84,6 +99,7 @@ export default function InvoiceToReplica() {
     const [dateFormat, setDateFormat] = useState("MM/DD/YYYY");
     const [poEnabled, setPoEnabled] = useState(false);
     const [invoiceDate, setInvoiceDate] = useState("");
+    const [dueDate, setDueDate] = useState("");
 
     const totals = useMemo(() => {
         const lineTotals = rows.map((row) => {
@@ -100,25 +116,17 @@ export default function InvoiceToReplica() {
         return { lineTotals, subtotal, tax, discount, total };
     }, [rows, taxEnabled, taxLabel, discountEnabled, discountLabel]);
 
-    const today = useMemo(() => {
+    const today = useMemo(() => formatDate(new Date(), dateFormat), [dateFormat]);
+    const defaultDueDate = useMemo(() => {
         const date = new Date();
-        const day = String(date.getDate()).padStart(2, "0");
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const year = String(date.getFullYear());
-
-        switch (dateFormat) {
-            case "DD/MM/YYYY":
-                return `${day}/${month}/${year}`;
-            case "YYYY-MM-DD":
-                return `${year}-${month}-${day}`;
-            default:
-                return `${month}/${day}/${year}`;
-        }
+        date.setDate(date.getDate() + 14);
+        return formatDate(date, dateFormat);
     }, [dateFormat]);
 
     useEffect(() => {
         setInvoiceDate(today);
-    }, [today]);
+        setDueDate(defaultDueDate);
+    }, [today, defaultDueDate]);
 
     const updateRow = (index: number, updates: Partial<Row>) => {
         setRows((prev) =>
@@ -333,31 +341,75 @@ export default function InvoiceToReplica() {
                     <section className="w-full">
                         <div className="invoice-sheet">
                             <div className="invoice-content">
-                                <div className="invoice-top-block">
-                                    <div className="text-right">
-                                        <input
-                                            className="invoice-input text-3xl font-bold text-right"
-                                            defaultValue="INVOICE"
-                                        />
-                                        <div className="mt-3 space-y-1.5">
+                            <div className="invoice-top-block">
+                                <div className="space-y-4">
+                                    <h1 className="text-2xl font-semibold text-black">Invoice</h1>
+                                    <div className="grid gap-4 text-left sm:grid-cols-3">
+                                        <div>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                Invoice Number
+                                            </p>
                                             <input
-                                                className="invoice-input text-right"
+                                                className="invoice-input mt-1 text-left"
+                                                defaultValue=""
+                                            />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                Date of Issue
+                                            </p>
+                                            <input
+                                                className="invoice-input mt-1 text-left"
                                                 value={invoiceDate}
                                                 onChange={(event) => setInvoiceDate(event.target.value)}
                                             />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                Due Date
+                                            </p>
                                             <input
-                                                className="invoice-input text-right"
-                                                defaultValue="Invoice #1"
+                                                className="invoice-input mt-1 text-left"
+                                                value={dueDate}
+                                                onChange={(event) => setDueDate(event.target.value)}
                                             />
-                                            {poEnabled ? (
-                                                <input
-                                                    className="invoice-input text-right"
-                                                    defaultValue="PO 456001200"
-                                                />
-                                            ) : null}
                                         </div>
                                     </div>
+                                    <div className="grid gap-4 text-left sm:grid-cols-3">
+                                        <div>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                Billed To
+                                            </p>
+                                            <textarea
+                                                className="invoice-description mt-1"
+                                                rows={7}
+                                            />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                From
+                                            </p>
+                                            <textarea
+                                                className="invoice-description mt-1"
+                                                rows={7}
+                                            />
+                                        </div>
+                                        {poEnabled ? (
+                                            <div>
+                                                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                                                    Purchase Order
+                                                </p>
+                                                <input
+                                                    className="invoice-input mt-1 text-left"
+                                                    defaultValue=""
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div />
+                                        )}
+                                    </div>
                                 </div>
+                            </div>
 
                                 <div className="invoice-table-wrap overflow-hidden rounded-sm border border-[#aaa]">
                                     <table className="invoice-table">
