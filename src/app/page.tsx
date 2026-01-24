@@ -901,7 +901,7 @@ export default function InvoiceToReplica() {
                                         </div>
                                         <div>
                                             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
-                                                Due Date
+                                                Due By Date
                                             </p>
                                             <input
                                                 className="invoice-input mt-1 text-left"

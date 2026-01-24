@@ -85,8 +85,6 @@
 
   .invoice-sheet {
     @apply rounded-[3px] border bg-white/95 shadow-[0_10px_40px_rgba(0,0,0,0.5)];
-    background-image: url("/invoiceto/paper.png");
-    background-size: cover;
     width: min(820px, 100%);
     aspect-ratio: 1 / 1.414;
     padding: 32px 44px;
