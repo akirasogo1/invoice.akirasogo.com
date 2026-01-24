@@ -73,6 +73,18 @@ export async function POST(req: NextRequest) {
         });
 
         const page = await browser.newPage();
+        const cookieHeader = req.headers.get("cookie");
+        const protectionBypass = process.env.VERCEL_PROTECTION_BYPASS;
+        const extraHeaders: Record<string, string> = {};
+        if (cookieHeader) {
+            extraHeaders.cookie = cookieHeader;
+        }
+        if (protectionBypass) {
+            extraHeaders["x-vercel-protection-bypass"] = protectionBypass;
+        }
+        if (Object.keys(extraHeaders).length > 0) {
+            await page.setExtraHTTPHeaders(extraHeaders);
+        }
         await page.goto(url.toString(), { waitUntil: "networkidle0" });
         await page.waitForFunction(
             () => typeof (window as { __setInvoicePdfData__?: unknown }).__setInvoicePdfData__ === "function",
