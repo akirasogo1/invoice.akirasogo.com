@@ -382,7 +382,7 @@ export default function InvoiceToReplica() {
     const [taxLabel, setTaxLabel] = useState("Sales Tax (20%)");
     const [discountEnabled, setDiscountEnabled] = useState(false);
     const [discountLabel, setDiscountLabel] = useState("Discount (10%)");
-    const [dateFormat, setDateFormat] = useState("YYYY-MM-DD");
+    const [dateFormat, setDateFormat] = useState("DD/MM/YYYY");
     const [poEnabled, setPoEnabled] = useState(false);
     const [shadingEnabled, setShadingEnabled] = useState(false);
     const [shadingColor, setShadingColor] = useState("grey");
@@ -909,7 +909,7 @@ export default function InvoiceToReplica() {
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <div className="rounded-[3px] border border-[var(--ova-border)] bg-black/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-[var(--ova-text-subtle)] shadow-inner">
+                            <div className="rounded-[3px] border border-white/20 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-black shadow-lg">
                                 Free unlimited invoices
                             </div>
                         </div>
@@ -917,6 +917,25 @@ export default function InvoiceToReplica() {
                 </header>
 
                 <main className="mx-auto max-w-[820px] px-5 pb-20 pt-10">
+                    <div className="print-hidden mb-6 relative group">
+                        <div className="rounded-[3px] border border-[var(--ova-border)] bg-black/80 backdrop-blur-sm px-4 py-3 cursor-help shadow-lg">
+                            <div className="flex items-center gap-3">
+                                <div className="text-[var(--ova-text)] text-lg flex-shrink-0">🔒</div>
+                                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--ova-text)]">
+                                    Your invoices are 100% private, all data is stored on your device
+                                </div>
+                            </div>
+                        </div>
+                        <div className="absolute left-0 top-full mt-2 w-full rounded-[3px] border border-[var(--ova-border)] bg-[#0a0a0a] p-6 shadow-[0_8px_24px_rgba(0,0,0,0.6)] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-200 z-50">
+                            <div className="absolute -top-1.5 left-8 w-3 h-3 rotate-45 bg-[#0a0a0a] border-l border-t border-[var(--ova-border)]" />
+                            <div className="relative">
+                                <p className="text-base leading-relaxed text-[var(--ova-text)]">
+                                    Everything you create stays on your device. We never see, store, or access any of your information. Your invoices are completely private.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="print-hidden mb-6 grid gap-4 lg:grid-cols-2">
                         <PresetManager
                             className="h-full"
@@ -924,7 +943,7 @@ export default function InvoiceToReplica() {
                             onLoadPreset={loadPreset}
                             onClearContents={clearInvoiceContents}
                         />
-                        <div className="rounded-[3px] border border-[var(--ova-border)] bg-gradient-to-b from-black/80 to-black/70 backdrop-blur-sm shadow-lg">
+                        <div className="rounded-[3px] border-2 border-[var(--ova-text-subtle)] bg-gradient-to-b from-black/90 to-black/80 backdrop-blur-sm shadow-xl">
                             {/* Format Section */}
                             <div className="border-b border-[var(--ova-border)]/50 px-5 py-3">
                                 <h3 className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--ova-text-muted)]">

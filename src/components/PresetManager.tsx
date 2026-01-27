@@ -234,7 +234,7 @@ export default function PresetManager({
 
   return (
     <div
-      className={`relative rounded-[3px] border border-[var(--ova-border)] bg-gradient-to-b from-black/80 to-black/70 backdrop-blur-sm p-6 shadow-lg ${
+      className={`relative rounded-[3px] border-2 border-[var(--ova-text-subtle)] bg-gradient-to-b from-black/90 to-black/80 backdrop-blur-sm p-6 shadow-xl ${
         className ?? ''
       }`}
     >
