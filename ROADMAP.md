@@ -1,13 +1,11 @@
 # Product Roadmap
 
 ## Planned Features
-- **Authentication & Accounts**
-  - Add user log in/sign up so invoices and preferences can be saved per user.
-- **Saved Presets**
-  - Persist presets for:
-    - Billed To
-    - Billed From
-    - Payment Details
-    - Notes
-- **Database Layer**
-  - Store user profiles, invoice templates, and presets in a database.
+- **More reusable invoice presets**
+  - Faster starter templates for common freelance and agency billing setups.
+- **Sharper export controls**
+  - Better filename defaults, paper options, and print tuning for polished PDFs.
+- **Quality-of-life editor upgrades**
+  - Smarter keyboard flow, clearer inline guidance, and easier line-item editing.
+- **Local-first portability**
+  - Cleaner import/export for browser-stored presets so the app stays account-free.

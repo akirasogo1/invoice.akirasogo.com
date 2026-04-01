@@ -46,15 +46,11 @@ declare global {
     }
 }
 
-const initialRows: Row[] = Array.from({ length: 1 }, (_, index) => ({
+const initialRows: Row[] = Array.from({ length: 1 }, () => ({
     description: "",
     quantity: "",
     price: "",
 }));
-
-const defaultNotesTop = `Dear Ms. Jane Doe,\n\nPlease find below a cost-breakdown for the recent work completed. Please make payment at your earliest convenience, and do not hesitate to contact me with any questions.\n\nMany thanks,\nYour Name`;
-
-const defaultNotesBottom = `Many thanks for your custom! I look forward to doing business with you again in due course.\n\nPayment terms: to be received within 60 days.`;
 
 const parseAmount = (value: string) => {
     const numeric = Number.parseFloat(value.replace(/[^0-9.-]/g, ""));
@@ -425,12 +421,6 @@ export default function InvoiceToReplica() {
     );
 
     const today = useMemo(() => formatDate(new Date(), dateFormat), [dateFormat]);
-    const defaultDueDate = useMemo(() => {
-        const date = new Date();
-        date.setDate(date.getDate() + 14);
-        return formatDate(date, dateFormat);
-    }, [dateFormat]);
-
     useEffect(() => {
         if (suppressAutoDateRef.current) {
             suppressAutoDateRef.current = false;

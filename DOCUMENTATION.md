@@ -3,6 +3,8 @@
 ## Overview
 This app is a single‑page invoice editor that lets users fill in invoice details, line items, and payment instructions in a structured, styled layout. It is designed to mimic a high‑fidelity invoice template while remaining fully editable in the browser. Users can download a PDF that matches the on‑screen layout.
 
+This repo is the web-only version of the product. Presets are local to the browser and there is no login or database layer.
+
 ## Presets
 Presets are stored locally in the browser (localStorage). They are optional, device‑specific, and do not sync across devices.
 
@@ -18,7 +20,7 @@ Presets are stored locally in the browser (localStorage). They are optional, dev
 - Server‑rendered PDF export for exact visual fidelity.
 
 ## Key Screens
-- **Editor** (`src/app/page.tsx`): The single page that renders the invoice editor and the preview sheet.
+- **Editor** (`src/app/InvoiceApp.tsx`): The main editor and preview sheet.
 - **Invoice Sheet** (the `.invoice-sheet` element): The printable template area.
 
 ## PDF Export (Exact Match)
@@ -40,7 +42,7 @@ PDFs are generated server‑side using headless Chromium for 1:1 rendering acros
 - Optional: `NEXT_PUBLIC_SITE_URL` if headers don’t provide host information.
 
 ## Data Model
-The invoice state lives in React state in `src/app/page.tsx` and includes:
+The invoice state lives in React state in `src/app/InvoiceApp.tsx` and includes:
 - Line items (`rows`)
 - Currency and formatting (`currency`, `dateFormat`)
 - Toggles and labels (`taxEnabled`, `taxLabel`, `discountEnabled`, `discountLabel`, `poEnabled`, `shadingEnabled`, `shadingColor`)
@@ -49,7 +51,8 @@ The invoice state lives in React state in `src/app/page.tsx` and includes:
 Fields not stored in state are tagged with `data-field` so they are captured for PDF export.
 
 ## File Map
-- `src/app/page.tsx`: UI, state, and export client.
+- `src/app/page.tsx`: App entry point.
+- `src/app/InvoiceApp.tsx`: UI, state, and export client.
 - `src/app/api/pdf/route.ts`: Server‑side PDF renderer.
 - `src/app/globals.css`: Invoice template styles.
 - `DOCUMENTATION.md`: Product overview (this file).

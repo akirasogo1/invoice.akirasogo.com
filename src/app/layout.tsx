@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Invoice",
-  description: "Invoice generator by Akira Sogo.",
+  title: "Invoice Builder",
+  description: "Local-first invoice builder with exact-match PDF export.",
   icons: {
     icon: "/icon.svg",
   },
